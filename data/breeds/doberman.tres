@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+
+[resource]
+script = ExtResource("1_breed")
+id = &"doberman"
+breed_name = "Doberman"
+weight_class = 1
+archetype = 2
+description = "The fastest heavyweight. Long reach, sharp counters."
+origin = "Germany"
+role = "Guard dog"
+weight_kg_min = 40
+weight_kg_max = 45
+height_cm_min = 68
+height_cm_max = 72
+top_speed_kmh = 51
+endurance = 4
+build = 1
+base_hp = 89
+base_damage = 55
+base_stamina = 77
+base_speed = 90

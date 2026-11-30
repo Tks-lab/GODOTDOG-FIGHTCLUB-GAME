@@ -2,11 +2,14 @@ extends Control
 ## Kennel screen: game state header, table of owned dogs, time controls.
 
 const MAIN_MENU_SCENE: String = "res://scenes/main_menu.tscn"
+const BREED_GUIDE_SCENE: String = "res://scenes/breed_guide.tscn"
+const KENNEL_SCENE: String = "res://scenes/kennel.tscn"
 const COLUMNS: Array[String] = [
-	"Name", "Type", "STR", "SPD", "STA", "BITE", "TMP", "LOY", "HP", "W-L", "Value",
+	"Name", "Breed", "Class", "Type", "HP", "DMG", "STA", "SPD", "TMP", "LOY", "Cond", "W-L", "Value",
 ]
 const NAME_COLUMN: int = 0
-const HEALTH_COLUMN: int = 8
+const BREED_COLUMN: int = 1
+const HEALTH_COLUMN: int = 10
 const INJURED_COLOR: Color = Color(1.0, 0.55, 0.4)
 const DEBT_COLOR: Color = Color(1.0, 0.45, 0.4)
 const MONEY_COLOR: Color = Color(0.55, 0.9, 0.5)
@@ -21,6 +24,7 @@ var _speed_buttons: Dictionary[int, Button] = {}
 @onready var _pause_button: Button = %PauseButton
 @onready var _cost_label: Label = %CostLabel
 @onready var _log_label: Label = %LogLabel
+@onready var _breeds_button: Button = %BreedsButton
 @onready var _back_button: Button = %BackButton
 @onready var _fight_card_popup: Control = %FightCardPopup
 @onready var _fight_card_label: Label = %FightCardLabel
@@ -43,6 +47,7 @@ func _ready() -> void:
 	for speed: int in _speed_buttons:
 		_speed_buttons[speed].pressed.connect(_on_speed_pressed.bind(speed))
 	_continue_button.pressed.connect(_on_continue_pressed)
+	_breeds_button.pressed.connect(_on_breeds_pressed)
 	_back_button.pressed.connect(_on_back_pressed)
 	_fight_card_popup.hide()
 	_log_label.text = "Press 1x to start the week."
@@ -65,11 +70,12 @@ func _setup_table() -> void:
 	_dog_table.hide_root = true
 	for i: int in COLUMNS.size():
 		_dog_table.set_column_title(i, COLUMNS[i])
-		_dog_table.set_column_expand(i, i == NAME_COLUMN)
-		if i != NAME_COLUMN:
-			_dog_table.set_column_custom_minimum_width(i, 40)
-	_dog_table.set_column_custom_minimum_width(1, 72)
-	_dog_table.set_column_custom_minimum_width(COLUMNS.size() - 1, 52)
+		_dog_table.set_column_expand(i, i == NAME_COLUMN or i == BREED_COLUMN)
+		if i > BREED_COLUMN:
+			_dog_table.set_column_custom_minimum_width(i, 34)
+	_dog_table.set_column_expand_ratio(BREED_COLUMN, 2)
+	_dog_table.set_column_custom_minimum_width(3, 64)
+	_dog_table.set_column_custom_minimum_width(COLUMNS.size() - 1, 44)
 
 
 func _refresh_table() -> void:
@@ -78,14 +84,16 @@ func _refresh_table() -> void:
 	for dog: DogData in GameState.owned_dogs:
 		var cells: Array[String] = [
 			dog.name,
+			dog.breed_name(),
+			dog.weight_class_short(),
 			dog.archetype_name(),
-			str(dog.strength),
-			str(dog.speed),
+			str(dog.max_hp),
+			str(dog.damage),
 			str(dog.stamina),
-			str(dog.bite),
+			str(dog.speed),
 			str(dog.temper),
 			str(dog.loyalty),
-			str(dog.health),
+			"%d%%" % dog.health,
 			dog.record_text(),
 			"$%d" % dog.value,
 		]
@@ -148,6 +156,12 @@ func _on_speed_pressed(speed: int) -> void:
 func _on_continue_pressed() -> void:
 	_fight_card_popup.hide()
 	GameState.finish_fight_card()
+
+
+func _on_breeds_pressed() -> void:
+	GameState.paused = true
+	BreedGuide.return_scene = KENNEL_SCENE
+	get_tree().change_scene_to_file(BREED_GUIDE_SCENE)
 
 
 func _on_back_pressed() -> void:

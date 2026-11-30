@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+
+[resource]
+script = ExtResource("1_breed")
+id = &"american_bully"
+breed_name = "American Bully"
+weight_class = 0
+archetype = 0
+description = "Short, wide and heavy-handed. Slow feet, short gas tank, big power."
+origin = "United States"
+role = "Companion dog"
+weight_kg_min = 30
+weight_kg_max = 40
+height_cm_min = 43
+height_cm_max = 51
+top_speed_kmh = 30
+endurance = 2
+build = 2
+base_hp = 87
+base_damage = 60
+base_stamina = 58
+base_speed = 58

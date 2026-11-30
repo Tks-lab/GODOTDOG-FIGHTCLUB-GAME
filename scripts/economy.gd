@@ -2,14 +2,14 @@ class_name Economy
 extends RefCounted
 ## Pure money math for running the kennel. All amounts are whole dollars.
 
-const FOOD_BASE: int = 5
+const FOOD_BASE: int = 4
 const TRAINING_BASE: int = 20
 const VET_PER_INJURY: int = 15
 
 
-## Bigger, fitter dogs eat more.
+## Bigger dogs eat more. Max HP tracks body weight.
 static func daily_food_cost(dog: DogData) -> int:
-	return FOOD_BASE + floori((dog.strength + dog.stamina) / 20.0)
+	return FOOD_BASE + floori(dog.max_hp / 12.0)
 
 
 ## Better fighters need pricier coaching.

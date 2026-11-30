@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+
+[resource]
+script = ExtResource("1_breed")
+id = &"rottweiler"
+breed_name = "Rottweiler"
+weight_class = 1
+archetype = 0
+description = "A wall with a heavy clinch. Hard to move, harder to hurt."
+origin = "Germany"
+role = "Drover and guard dog"
+weight_kg_min = 45
+weight_kg_max = 55
+height_cm_min = 61
+height_cm_max = 69
+top_speed_kmh = 40
+endurance = 3
+build = 2
+base_hp = 100
+base_damage = 67
+base_stamina = 66
+base_speed = 72

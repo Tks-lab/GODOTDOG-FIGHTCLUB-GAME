@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+
+[resource]
+script = ExtResource("1_breed")
+id = &"german_shepherd"
+breed_name = "German Shepherd"
+weight_class = 0
+archetype = 1
+description = "The complete fighter: quick, strong and smart about it."
+origin = "Germany"
+role = "Herding and police dog"
+weight_kg_min = 30
+weight_kg_max = 40
+height_cm_min = 60
+height_cm_max = 65
+top_speed_kmh = 48
+endurance = 4
+build = 1
+base_hp = 79
+base_damage = 49
+base_stamina = 75
+base_speed = 83

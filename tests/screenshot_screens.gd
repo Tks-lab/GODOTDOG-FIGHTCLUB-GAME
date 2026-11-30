@@ -15,6 +15,15 @@ func _run() -> void:
 	var game_state: Node = root.get_node("GameState")
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await _shoot(out_dir.path_join("main_menu.png"))
+	(current_scene.get_node("%BreedsButton") as Button).pressed.emit()
+	for i: int in 3:
+		await process_frame
+	var breed_table: Tree = current_scene.get_node("%BreedTable") as Tree
+	breed_table.set_selected(breed_table.get_root().get_child(2).get_child(2), 0)
+	await _shoot(out_dir.path_join("breed_guide.png"))
+	(current_scene.get_node("%BackButton") as Button).pressed.emit()
+	for i: int in 3:
+		await process_frame
 	(current_scene.get_node("%NewGameButton") as Button).pressed.emit()
 	for i: int in 3:
 		await process_frame

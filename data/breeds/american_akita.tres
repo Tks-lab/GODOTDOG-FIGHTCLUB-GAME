@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+
+[resource]
+script = ExtResource("1_breed")
+id = &"american_akita"
+breed_name = "American Akita"
+weight_class = 2
+archetype = 1
+description = "Proud and stubborn. The smallest of the giants, and the most patient."
+origin = "Japan / United States"
+role = "Guardian and hunting dog"
+weight_kg_min = 45
+weight_kg_max = 59
+height_cm_min = 66
+height_cm_max = 71
+top_speed_kmh = 35
+endurance = 3
+build = 1
+base_hp = 107
+base_damage = 65
+base_stamina = 69
+base_speed = 66

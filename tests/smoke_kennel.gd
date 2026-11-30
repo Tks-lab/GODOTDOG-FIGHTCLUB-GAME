@@ -53,7 +53,8 @@ func _run() -> void:
 	_check(game_state.get("year") == 2040, "the game starts in 2040")
 	var table: Tree = current_scene.get_node("%DogTable") as Tree
 	_check(table != null and table.get_root().get_child_count() == 3, "kennel table lists 3 dogs")
-	_check(table.columns == 11, "kennel table has 11 columns")
+	_check(table.columns == 13, "kennel table has 13 columns")
+	_check(table.get_root().get_child(0).get_text(1) == "American Bully", "Brick is an American Bully")
 	_check(table.get_root().get_child(0).get_text(0) == "Brick", "first row is Brick")
 
 	# Paused: time must not move.

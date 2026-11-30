@@ -1,15 +1,17 @@
-[gd_resource type="Resource" script_class="DogData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DogData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://data/dog_data.gd" id="1_dog"]
+[ext_resource type="Resource" path="res://data/breeds/american_bully.tres" id="2_breed"]
 
 [resource]
 script = ExtResource("1_dog")
 name = "Brick"
+breed = ExtResource("2_breed")
 archetype = 0
-strength = 78
-speed = 32
-stamina = 81
-bite = 45
+max_hp = 90
+damage = 61
+stamina = 55
+speed = 56
 temper = 35
 loyalty = 80
 health = 100

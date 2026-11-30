@@ -29,9 +29,10 @@ assets/inbox/           raw downloaded zips (git-ignored)
 assets/DOWNLOAD_CHECKLIST.md
 data/                   custom Resource classes (*.gd)
 data/dogs/              DogData .tres files
+data/breeds/            BreedData .tres files (15 breeds, 3 weight classes)
 scenes/                 .tscn files
 scripts/                node scripts, autoloads, pure logic classes (week_clock.gd, economy.gd)
-docs/                   screenshots (ignored by Godot)
+docs/                   BREEDS.md (breed research and balance method), screenshots (ignored by Godot)
 tests/                  GUT tests (test_*.gd) and smoke scripts
 CREDITS.md              every addon and asset
 ```
@@ -58,7 +59,13 @@ Godot is not on PATH. Executable: `C:\Users\ASUS\OneDrive\Desktop\Godot_v4.7.1-s
 ## "sort inbox"
 When the user says **sort inbox**: unzip everything in `assets/inbox/` (each archive into its own temp folder), move files into the right asset folders with clean lowercase snake_case names, run `--import` and confirm pixel-art import settings (no filter, no mipmaps, lossless), tick the item in `assets/DOWNLOAD_CHECKLIST.md`, and update `CREDITS.md` (status and licence read from the files in the zip).
 
+## Dogs and breeds
+- Combat stats are **HP, Damage, Stamina, Speed** (`DogData.max_hp/damage/stamina/speed`). `health` is condition in percent, not HP.
+- Every dog has a `breed: BreedData`. Breeds carry real-world reference figures, a weight class (Middleweight / Heavyweight / Super Heavyweight) and balanced base stats. Dogs only fight inside their weight class.
+- Make new dogs with `DogFactory.create(breed, name, rng)`; look breeds up with `BreedCatalog`.
+- Before changing breed numbers, read `docs/BREEDS.md`; keep it in step with the `.tres` files and keep `tests/test_breeds.gd` passing.
+
 ## Build order
 data → kennel UI → week loop → fight sim → fight visuals → events → save/load.
 
-Done so far: `DogData`, `GameState`, main menu, kennel table, week loop (`WeekClock`, `Economy`, pause/1x/2x/4x, daily food and weekly upkeep, placeholder fight-card popup on day 7). Intro screen (menu → intro → kennel). Next: the fight sim. Still to design: experience, upgrades, breeding, the Annual Championship.
+Done so far: `DogData`, `GameState`, main menu, kennel table, week loop (`WeekClock`, `Economy`, pause/1x/2x/4x, daily food and weekly upkeep, placeholder fight-card popup on day 7). Intro screen (menu → intro → kennel). 15 breeds with weight classes and a breed guide screen. Next: the fight sim. Still to design: experience, upgrades, breeding, the Annual Championship.

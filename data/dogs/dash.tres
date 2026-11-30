@@ -1,15 +1,17 @@
-[gd_resource type="Resource" script_class="DogData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DogData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://data/dog_data.gd" id="1_dog"]
+[ext_resource type="Resource" path="res://data/breeds/siberian_husky.tres" id="2_breed"]
 
 [resource]
 script = ExtResource("1_dog")
 name = "Dash"
+breed = ExtResource("2_breed")
 archetype = 2
-strength = 40
-speed = 88
-stamina = 60
-bite = 42
+max_hp = 66
+damage = 35
+stamina = 88
+speed = 85
 temper = 55
 loyalty = 62
 health = 100

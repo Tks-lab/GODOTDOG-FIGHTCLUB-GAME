@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+
+[resource]
+script = ExtResource("1_breed")
+id = &"kangal"
+breed_name = "Kangal"
+weight_class = 2
+archetype = 1
+description = "Tall, fast for his size and famous for his grip. The contender to beat."
+origin = "Turkey"
+role = "Livestock guardian"
+weight_kg_min = 50
+weight_kg_max = 65
+height_cm_min = 72
+height_cm_max = 81
+top_speed_kmh = 50
+endurance = 4
+build = 2
+base_hp = 104
+base_damage = 69
+base_stamina = 74
+base_speed = 86

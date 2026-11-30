@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+
+[resource]
+script = ExtResource("1_breed")
+id = &"great_dane"
+breed_name = "Great Dane"
+weight_class = 2
+archetype = 2
+description = "The tallest dog in the club. Long stride, long reach, short wind."
+origin = "Germany"
+role = "Boar hound"
+weight_kg_min = 54
+weight_kg_max = 90
+height_cm_min = 76
+height_cm_max = 86
+top_speed_kmh = 45
+endurance = 2
+build = 1
+base_hp = 123
+base_damage = 75
+base_stamina = 53
+base_speed = 79

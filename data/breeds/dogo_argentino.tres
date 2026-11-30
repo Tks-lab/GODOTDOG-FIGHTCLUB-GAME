@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+
+[resource]
+script = ExtResource("1_breed")
+id = &"dogo_argentino"
+breed_name = "Dogo Argentino"
+weight_class = 1
+archetype = 1
+description = "All muscle and grit. Presses forward and keeps pressing."
+origin = "Argentina"
+role = "Big-game hunting dog"
+weight_kg_min = 40
+weight_kg_max = 45
+height_cm_min = 60
+height_cm_max = 68
+top_speed_kmh = 40
+endurance = 4
+build = 2
+base_hp = 91
+base_damage = 62
+base_stamina = 78
+base_speed = 72

@@ -1,15 +1,17 @@
-[gd_resource type="Resource" script_class="DogData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DogData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://data/dog_data.gd" id="1_dog"]
+[ext_resource type="Resource" path="res://data/breeds/belgian_malinois.tres" id="2_breed"]
 
 [resource]
 script = ExtResource("1_dog")
 name = "Snapper"
+breed = ExtResource("2_breed")
 archetype = 1
-strength = 55
-speed = 58
-stamina = 48
-bite = 84
+max_hp = 68
+damage = 47
+stamina = 84
+speed = 82
 temper = 77
 loyalty = 45
 health = 90

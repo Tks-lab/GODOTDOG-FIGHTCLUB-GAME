@@ -124,6 +124,11 @@ text = ""
 horizontal_alignment = 1
 clip_text = true
 
+[node name="BreedsButton" type="Button" parent="Margin/Layout/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Breeds"
+
 [node name="BackButton" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
