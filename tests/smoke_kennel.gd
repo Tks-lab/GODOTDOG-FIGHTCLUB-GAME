@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless smoke test: menu -> New Game -> kennel -> play a full week.
+## Headless smoke test: menu -> New Game -> intro -> kennel -> play a full week.
 ## Run: godot --headless --path . -s tests/smoke_kennel.gd
 
 const DAY: float = WeekClock.SECONDS_PER_DAY
@@ -34,7 +34,23 @@ func _run() -> void:
 	new_game.pressed.emit()
 	await process_frame
 	await process_frame
-	_check(current_scene != null and current_scene.name == "Kennel", "New Game opens the kennel")
+	_check(current_scene != null and current_scene.name == "Intro", "New Game opens the intro")
+	var intro_text: Label = current_scene.get_node("%IntroText") as Label
+	_check(intro_text.text.contains("2040"), "intro page 1 names the year")
+	var next_button: Button = current_scene.get_node("%NextButton") as Button
+	next_button.pressed.emit()  # finish typing page 1
+	next_button.pressed.emit()  # go to page 2
+	_check(intro_text.text.contains("Lova") and intro_text.text.contains("$1000"), "intro page 2 names the player and money")
+	next_button.pressed.emit()
+	next_button.pressed.emit()  # page 3
+	_check(intro_text.text.contains("Annual Championship"), "intro page 3 states the goal")
+	_check(next_button.text == "Begin", "last page button says Begin")
+	next_button.pressed.emit()
+	next_button.pressed.emit()  # leave intro
+	await process_frame
+	await process_frame
+	_check(current_scene != null and current_scene.name == "Kennel", "intro leads to the kennel")
+	_check(game_state.get("year") == 2040, "the game starts in 2040")
 	var table: Tree = current_scene.get_node("%DogTable") as Tree
 	_check(table != null and table.get_root().get_child_count() == 3, "kennel table lists 3 dogs")
 	_check(table.columns == 11, "kennel table has 11 columns")

@@ -15,6 +15,9 @@ signal fight_card_due(card_week: int)
 ## A new week began and last week's training and vet bills were paid.
 signal week_started(upkeep_cost: int)
 
+const PLAYER_NAME: String = "Lova"
+const START_YEAR: int = 2040
+const WEEKS_PER_YEAR: int = 52
 const STARTING_MONEY: int = 1000
 const DAYS_PER_WEEK: int = WeekClock.DAYS_PER_WEEK
 const SPEEDS: Array[int] = WeekClock.SPEEDS
@@ -36,6 +39,11 @@ var money: int = STARTING_MONEY:
 var week: int:
 	get:
 		return clock.week
+
+## Calendar year: the game starts in START_YEAR.
+var year: int:
+	get:
+		return START_YEAR + floori((clock.week - 1) / float(WEEKS_PER_YEAR))
 
 ## Day of the week, 1-7. Fight card happens on day 7.
 var day: int:

@@ -48,7 +48,7 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.98, 0.8, 0.3, 1)
-text = "KENNEL"
+text = "LOVA'S KENNEL"
 
 [node name="MoneyLabel" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
 unique_name_in_owner = true

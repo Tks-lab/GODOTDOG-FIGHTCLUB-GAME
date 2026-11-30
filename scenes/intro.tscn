@@ -1,0 +1,76 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/intro.gd" id="1_intro"]
+
+[node name="Intro" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_intro")
+pages = Array[String](["The year is {year}.
+
+Under the city, in drained sewers and forgotten stations, the fight clubs never close. The fighters are dogs: boxers, wrestlers and brawlers who step into the ring because they want to.", "Your name is {name}.
+
+You have three fighters, a run-down kennel and ${money}. Feed them, train them, patch them up, and put them on the weekly card.", "Win battles. Earn experience. Buy upgrades. Breed the next generation of fighters.
+
+Build the best kennel in the underground and win the Annual Championship."])
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.06, 0.05, 0.09, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(440, 220)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="IntroText" type="Label" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Intro text"
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SkipButton" type="Button" parent="Center/Panel/Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Skip"
+
+[node name="PageLabel" type="Label" parent="Center/Panel/Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.25, 0.25, 0.3, 1)
+text = "1/3"
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="Center/Panel/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "Next"

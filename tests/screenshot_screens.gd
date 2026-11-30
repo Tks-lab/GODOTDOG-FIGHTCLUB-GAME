@@ -16,6 +16,18 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await _shoot(out_dir.path_join("main_menu.png"))
 	(current_scene.get_node("%NewGameButton") as Button).pressed.emit()
+	for i: int in 3:
+		await process_frame
+	var next_button: Button = current_scene.get_node("%NextButton") as Button
+	next_button.pressed.emit()
+	await _shoot(out_dir.path_join("intro_1.png"))
+	next_button.pressed.emit()
+	next_button.pressed.emit()
+	await _shoot(out_dir.path_join("intro_2.png"))
+	next_button.pressed.emit()
+	next_button.pressed.emit()
+	await _shoot(out_dir.path_join("intro_3.png"))
+	(current_scene.get_node("%SkipButton") as Button).pressed.emit()
 	await _shoot(out_dir.path_join("kennel.png"))
 	(current_scene.get_node("%Speed2Button") as Button).pressed.emit()
 	game_state.call("advance_time", WeekClock.SECONDS_PER_DAY * 3.0)

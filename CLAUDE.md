@@ -6,6 +6,7 @@ Rules for every session in this project.
 - 2D management/tycoon game inspired by Domina (gladiator school manager), with dogs in an underground fight club.
 - **Theme:** anthropomorphic dog fighters. The dogs are boxers and wrestlers who choose to fight. Cartoon pixel art. **No blood, no gore, no animal cruelty** — injuries are sprains, bruises, black eyes, bandages.
 - **View:** side-view arena, like Domina.
+- **Premise (shown in the intro, `scenes/intro.tscn`):** the year is 2040. The player is **Lova**, who runs a kennel in the underground fight scene. Goal: build the best kennel and win the **Annual Championship** by winning battles, breeding fighters, buying upgrades and earning experience.
 - **Core loop:** kennel management → weekly timer with 1x/2x/4x speed → training, food and vet costs → fight card every 7 days → auto-resolved fights with betting and a crowd-hype meter → random events (bookies, rivals, police heat). Autosave.
 
 ## Art rules
@@ -60,4 +61,4 @@ When the user says **sort inbox**: unzip everything in `assets/inbox/` (each arc
 ## Build order
 data → kennel UI → week loop → fight sim → fight visuals → events → save/load.
 
-Done so far: `DogData`, `GameState`, main menu, kennel table, week loop (`WeekClock`, `Economy`, pause/1x/2x/4x, daily food and weekly upkeep, placeholder fight-card popup on day 7). Next: the fight sim.
+Done so far: `DogData`, `GameState`, main menu, kennel table, week loop (`WeekClock`, `Economy`, pause/1x/2x/4x, daily food and weekly upkeep, placeholder fight-card popup on day 7). Intro screen (menu → intro → kennel). Next: the fight sim. Still to design: experience, upgrades, breeding, the Annual Championship.

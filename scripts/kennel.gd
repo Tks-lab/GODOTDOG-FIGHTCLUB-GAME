@@ -114,7 +114,7 @@ func _on_money_changed(new_amount: int) -> void:
 
 
 func _on_date_changed(new_week: int, new_day: int) -> void:
-	_date_label.text = "Week %d  Day %d/%d" % [new_week, new_day, GameState.DAYS_PER_WEEK]
+	_date_label.text = "%d  Week %d  Day %d/%d" % [GameState.year, new_week, new_day, GameState.DAYS_PER_WEEK]
 
 
 func _on_police_heat_changed(new_heat: float) -> void:

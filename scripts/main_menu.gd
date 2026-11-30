@@ -1,6 +1,6 @@
 extends Control
 
-const KENNEL_SCENE: String = "res://scenes/kennel.tscn"
+const INTRO_SCENE: String = "res://scenes/intro.tscn"
 
 @onready var _new_game_button: Button = %NewGameButton
 @onready var _quit_button: Button = %QuitButton
@@ -14,7 +14,7 @@ func _ready() -> void:
 
 func _on_new_game_pressed() -> void:
 	GameState.new_game()
-	get_tree().change_scene_to_file(KENNEL_SCENE)
+	get_tree().change_scene_to_file(INTRO_SCENE)
 
 
 func _on_quit_pressed() -> void:
