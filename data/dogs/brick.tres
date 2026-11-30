@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DogData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/dog_data.gd" id="1_dog"]
+
+[resource]
+script = ExtResource("1_dog")
+name = "Brick"
+archetype = 0
+strength = 78
+speed = 32
+stamina = 81
+bite = 45
+temper = 35
+loyalty = 80
+health = 100
+injuries = Array[String]([])
+wins = 3
+losses = 1
+value = 420

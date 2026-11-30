@@ -1,0 +1,59 @@
+# Underdog Fight Club (working title)
+
+Rules for every session in this project.
+
+## The game
+- 2D management/tycoon game inspired by Domina (gladiator school manager), with dogs in an underground fight club.
+- **Theme:** anthropomorphic dog fighters. The dogs are boxers and wrestlers who choose to fight. Cartoon pixel art. **No blood, no gore, no animal cruelty** — injuries are sprains, bruises, black eyes, bandages.
+- **View:** side-view arena, like Domina.
+- **Core loop:** kennel management → weekly timer with 1x/2x/4x speed → training, food and vet costs → fight card every 7 days → auto-resolved fights with betting and a crowd-hype meter → random events (bookies, rivals, police heat). Autosave.
+
+## Art rules
+- 32 px sprites. Base resolution 640x360, `viewport` stretch, integer scaling.
+- Nearest-neighbour filtering everywhere (project default is set; never enable filtering or mipmaps on pixel art).
+- Snap to whole pixels. No rotation or non-integer scaling of sprites.
+- Fonts: Pixelify Sans (project default), m5x7 at 16/32/48 once downloaded. No antialiasing.
+
+## Folder layout
+```
+addons/                 third-party plugins (do not edit)
+assets/sprites/         characters, portraits
+assets/tiles/           tilesets, backgrounds
+assets/ui/              UI art and themes
+assets/audio/sfx/       sound effects
+assets/audio/music/     music
+assets/fonts/           fonts and their licence files
+assets/inbox/           raw downloaded zips (git-ignored)
+assets/DOWNLOAD_CHECKLIST.md
+data/                   custom Resource classes (*.gd)
+data/dogs/              DogData .tres files
+scenes/                 .tscn files
+scripts/                node scripts, autoloads, pure logic classes
+tests/                  GUT tests (test_*.gd) and smoke scripts
+CREDITS.md              every addon and asset
+```
+
+## Code rules
+- **Use static typing everywhere**: every variable, parameter, return type, and typed `Array[T]` / `Dictionary[K, V]`. `untyped_declaration` is a warning in this project; leave none.
+- **Game data lives in custom Resource classes in `data/`** (like `DogData`), with instances as `.tres` files. No JSON for game data. Duplicate a resource before mutating it at runtime.
+- **Economy and fight math go in pure GDScript classes** (`extends RefCounted`, no nodes, no autoload access, RNG passed in) **with GUT tests in `tests/`. Run the tests after changing them.**
+- **Use the godot MCP to run the project and check for errors after every change.** Fix every error and warning before moving on.
+- **Every new asset goes in `CREDITS.md`** with author, link, licence, and whether attribution is required.
+- Global state goes through the `GameState` autoload and its signals; UI listens to signals instead of polling.
+- Build scenes as `.tscn` files, not in code. Use `%UniqueName` for node references.
+- Check for a built-in node or setting before writing a system (the `godot-skills` plugin skills cover this).
+
+## Commands
+Godot is not on PATH. Executable: `C:\Users\ASUS\OneDrive\Desktop\Godot_v4.7.1-stable_win64.exe` (4.7.1 stable). Below, `godot` means that path.
+- After adding a `class_name`, asset, autoload or input action: `godot --headless --path . --import`
+- Unit tests: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (config in `.gutconfig.json`)
+- Smoke test: `godot --headless --path . -s tests/smoke_kennel.gd`
+- A run only passes if the exit code is 0 **and** the output has no `ERROR`, `SCRIPT ERROR` or `Parse Error` lines.
+
+## "sort inbox"
+When the user says **sort inbox**: unzip everything in `assets/inbox/` (each archive into its own temp folder), move files into the right asset folders with clean lowercase snake_case names, run `--import` and confirm pixel-art import settings (no filter, no mipmaps, lossless), tick the item in `assets/DOWNLOAD_CHECKLIST.md`, and update `CREDITS.md` (status and licence read from the files in the zip).
+
+## Build order
+data → kennel UI → week loop → fight sim → fight visuals → events → save/load.
+
+Done so far: `DogData`, `GameState`, main menu, kennel table. Next: the week loop.

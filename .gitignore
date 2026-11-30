@@ -1,0 +1,27 @@
+# Godot 4
+.godot/
+*.translation
+export_presets.cfg
+override.cfg
+/android/
+
+# Mono / C#
+.mono/
+data_*/
+mono_crash.*.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.tmp
+*~
+.vscode/
+.idea/
+
+# Raw downloads waiting for "sort inbox"
+assets/inbox/*
+!assets/inbox/.gitkeep
+
+# Aseprite Wizard / GUT local output
+*.aseprite-wizard-tmp
+tests/results/

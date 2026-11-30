@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DogData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/dog_data.gd" id="1_dog"]
+
+[resource]
+script = ExtResource("1_dog")
+name = "Snapper"
+archetype = 1
+strength = 55
+speed = 58
+stamina = 48
+bite = 84
+temper = 77
+loyalty = 45
+health = 90
+injuries = Array[String](["Sprained paw"])
+wins = 2
+losses = 2
+value = 360

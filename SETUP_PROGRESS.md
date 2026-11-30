@@ -1,0 +1,64 @@
+# Setup progress
+
+Resume rule: read this file first, continue at the first unchecked item, tick items as they are verified.
+
+## Environment (found in step 1)
+- Godot: `C:\Users\ASUS\OneDrive\Desktop\Godot_v4.7.1-stable_win64.exe` (4.7.1 stable, not on PATH — call it by full path)
+- Node: v24.19.0 (18+ OK)
+- Claude Code CLI: 2.1.318
+- git: 2.56.0
+
+## Step 1 – Claude Code tools
+- [x] Find Godot executable
+- [x] Check Node 18+
+- [x] `claude mcp add godot --scope project ...` (godot MCP) — written to `.mcp.json`; reviewed: npm `@coding-solo/godot-mcp` 0.1.1, MIT
+- [x] `claude plugin marketplace add MindsMaster/godot-claude-code-skills` — was already declared in user settings
+- [x] `claude plugin install godot-skills@godot-claude-code-skills --scope project` — in `.claude/settings.json`; reviewed: Markdown skills only, no hooks/executables, MIT, covers Godot 4.4–4.7.2
+- Note for step 2: if the godot MCP fails to start on Windows, change `.mcp.json` to `"command": "cmd", "args": ["/c", "npx", "@coding-solo/godot-mcp"]`
+- [x] Restart not needed: MCP tools and plugin loaded in the same session
+
+## Step 2 – Check after restart
+- [x] godot MCP tools loaded
+- [x] godot-skills plugin loaded
+- [x] `godot --version` confirmed, addon versions chosen to match
+
+## Step 3 – Project skeleton
+- [x] project.godot (640x360, integer scaling, nearest filtering, 32 px sprites)
+- [x] Folders: scenes/, scripts/, data/dogs/, assets/sprites/, assets/tiles/, assets/ui/, assets/audio/sfx/, assets/audio/music/, assets/fonts/, assets/inbox/, tests/
+- [x] `git init` + Godot .gitignore
+
+## Step 4 – Addons (res://addons/)
+- [x] Dialogue Manager
+- [x] LimboAI (GDExtension)
+- [x] Aseprite Wizard
+- [x] GUT
+- [x] Kenney Interface Sounds
+- [x] Kenney Impact Sounds (original repo 404; used Boyquotes fork, CC0)
+- [x] Editor plugins enabled in project.godot
+- [x] Headless run clean (no errors)
+
+## Step 5 – Assets
+- [x] Direct downloads attempted: OpenGameArt and Google Fonts done; Kenney packs need a browser click, so they are on the checklist
+- [x] assets/DOWNLOAD_CHECKLIST.md written for browser-only downloads (itch.io)
+- [x] 48-dogs portraits flagged as AI-generated
+
+## Step 6 – CREDITS.md
+- [x] Every addon and asset listed with author, link, license, attribution flag
+
+## Step 7 – CLAUDE.md
+- [x] Rules file written
+
+## Step 8 – First playable slice
+- [x] Autoload GameState
+- [x] DogData Resource + 3 sample .tres dogs
+- [x] Main menu → Kennel scene with dog table
+- [x] Runs clean via godot MCP
+- [x] Commit "Project setup"
+
+## Finish
+- [x] Summary + next prompt for the weekly loop
+
+## Still open (needs the user)
+- [ ] Download the items in assets/DOWNLOAD_CHECKLIST.md into assets/inbox/, then say "sort inbox"
+- [ ] Swap kennel placeholder Controls for the Kenney UI theme once it is sorted
+- [ ] Look at the menu and kennel on screen (only checked headless and via MCP error output so far)
