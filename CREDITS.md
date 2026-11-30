@@ -1,7 +1,7 @@
 # Credits
 
 Every addon and asset in the project, or queued for it. **Attr.** = attribution required to ship.
-Status: **in** = in the repo; **queued** = on `assets/DOWNLOAD_CHECKLIST.md`, not downloaded yet.
+Status: **in** = in the repo. Raw downloads are kept in `assets/inbox/` (git-ignored).
 
 ## Engine and tools
 | Item | Author | Link | Licence | Attr. | Status |
@@ -22,32 +22,32 @@ Status: **in** = in the repo; **queued** = on `assets/DOWNLOAD_CHECKLIST.md`, no
 | Item | Author | Link | Licence | Attr. | Status |
 |---|---|---|---|---|---|
 | Pixelify Sans | The Pixelify Sans Project Authors (Stefie Justprince) | https://fonts.google.com/specimen/Pixelify+Sans | SIL OFL 1.1 | **Yes** (keep `PixelifySans-OFL.txt` with the font) | in |
-| m5x7 | Daniel Linssen | https://managore.itch.io/m5x7 | CC0 | No (appreciated) | queued |
+| m5x7 | Daniel Linssen | https://managore.itch.io/m5x7 | CC0 | No (appreciated) | in |
 
 ## UI (`assets/ui/`)
 | Item | Author | Link | Licence | Attr. | Status |
 |---|---|---|---|---|---|
-| Pixel UI Pack | Kenney | https://kenney.nl/assets/pixel-ui-pack | CC0 | No | queued |
-| UI Pack | Kenney | https://kenney.nl/assets/ui-pack | CC0 | No | queued |
+| Pixel UI Pack (`kenney_pixel_ui/`, used by `game_theme.tres`) | Kenney | https://kenney.nl/assets/pixel-ui-pack | CC0 | No | in |
+| UI Pack (`kenney_ui/`, 1x PNGs only; fonts in `assets/fonts/kenney_future*.ttf`; clicks in `assets/audio/sfx/ui/`) | Kenney | https://kenney.nl/assets/ui-pack | CC0 | No | in |
 
 ## Sprites (`assets/sprites/`)
 | Item | Author | Link | Licence | Attr. | Status |
 |---|---|---|---|---|---|
 | Urban Character Pack (`people/urban_character_pack.png`) | Joe Dunkerley (Doodle) | https://opengameart.org/node/51037 | CC0 | No | in |
 | 25 Portrait Pixel Art pack1 (`portraits/people_pack1/`) | phoenix1291 / SwissArcadeGameEntertainment | https://opengameart.org/content/25-portrait-pixel-art-pack1 | CC0 | No (optional). **Note: traced from AI-generated faces (thispersondoesnotexist).** | in |
-| Pixel Dogs | Benvictus | https://benvictus.itch.io/pixel-dogs | Author permission, no formal licence | **Yes** | queued |
-| 1BIT Dog Puppy | jinxedbyte | https://jinxedbyte.itch.io/1bit-dog-puppy | CC0 | No | queued |
-| Dog | inmenus | https://inmenus.itch.io/dog | CC0 | No | queued |
-| 104 Free Dogs (portraits) | PixelFight | https://pixelfight.itch.io/48-dogs | CC0 per author. **AI-generated.** | No | queued |
-| Free Gangster Pixel Characters Pack | Free Game Assets (CraftPix) | https://free-game-assets.itch.io/free-gangster-pixel-character-sprite-sheets-pack | Check licence file in zip | TBD | queued |
+| Pixel Dogs | Benvictus | https://benvictus.itch.io/pixel-dogs | Author permission, no formal licence | **Yes** | in |
+| 1BIT Dog Puppy | jinxedbyte | https://jinxedbyte.itch.io/1bit-dog-puppy | CC0 | No | in |
+| Dog | inmenus | https://inmenus.itch.io/dog | CC0 | No | in |
+| 104 Free Dogs (portraits) | PixelFight | https://pixelfight.itch.io/48-dogs | CC0 per author. **AI-generated.** | No | in |
+| Free Gangster Pixel Characters Pack | Free Game Assets (CraftPix) | https://free-game-assets.itch.io/free-gangster-pixel-character-sprite-sheets-pack | CraftPix free licence, see `people/gangsters/license.txt` → https://craftpix.net/file-licenses/ (no resale or redistribution of the files) | Check licence page before release | in |
 
 ## Tiles and backgrounds (`assets/tiles/`)
 | Item | Author | Link | Licence | Attr. | Status |
 |---|---|---|---|---|---|
 | Dawngeon (`dawngeon/dawngeon.png`) | surt | https://opengameart.org/content/dawngeon | CC0 | No | in |
-| Small Sewer-based Dungeon Pixel Tileset | Nura Pixel | https://nura-pixel.itch.io/small-sewer-based-dungeon-pixel-tileset | Custom (no redistribution) | **Yes** ("NuraPixel") | queued |
-| 16x16 Sewer Tileset | Zoltan Kosina (after 0x72) | https://kosinaz.itch.io/16x16-sewer-tileset | CC0 | No | queued |
-| Free Pixel Battle Backgrounds | Willibab / Monsteretrope | https://willibab.itch.io/willibabs-free-pixel-battle-backgrounds | Custom (no resale) | **Yes** | queued |
+| Small Sewer-based Dungeon Pixel Tileset | Nura Pixel | https://nura-pixel.itch.io/small-sewer-based-dungeon-pixel-tileset | Custom (no redistribution) | **Yes** ("NuraPixel") | in |
+| 16x16 Sewer Tileset | Zoltan Kosina (after 0x72) | https://kosinaz.itch.io/16x16-sewer-tileset | CC0 | No | in |
+| Free Pixel Battle Backgrounds | Willibab / Monsteretrope | https://willibab.itch.io/willibabs-free-pixel-battle-backgrounds | Custom (no resale) | **Yes** | in |
 
 ## Audio (`assets/audio/`)
 | Item | Author | Link | Licence | Attr. | Status |
@@ -55,12 +55,12 @@ Status: **in** = in the repo; **queued** = on `assets/DOWNLOAD_CHECKLIST.md`, no
 | Dog Growl (`sfx/dogs/dog_growl_bonebrah.ogg`) | bonebrah | https://opengameart.org/content/dog-growl | CC0 | No | in |
 | Dog sounds (`sfx/dogs/pauliuw_*.wav`) | pauliuw | https://opengameart.org/content/dog-sounds | CC0 | No | in |
 | Dog Snarl Grunt Grumble (`sfx/dogs/qubodup_*.ogg`, converted from FLAC) | qubodup | https://opengameart.org/content/dog-snarl-grunt-grumble | CC0 | No | in |
-| Free Crowd Cheering Sounds | Gregor Quendel | https://gregor-quendel.itch.io/free-crowd-cheering-sounds | CC BY 4.0 | **Yes** | queued |
-| Cyber Tracks Volume 1 | FabienC @ Rusted Studio | https://rustedstudio.itch.io/cybertracks-volume-1 | CC BY-SA 4.0 | **Yes** (in-game) | queued |
-| 100+ Song Music Library | SuloSounds | https://sulosounds.itch.io/100-songs | CC0 | No | queued (page unavailable 2026-12-01) |
+| Free Crowd Cheering Sounds (`sfx/crowd/`; clips 01-10 converted from WAV to OGG, full recording left out) | Gregor Quendel | https://gregor-quendel.itch.io/free-crowd-cheering-sounds | CC BY 4.0 | **Yes** | in |
+| Cyber Tracks Volume 1 (`music/cybertracks/`) | FabienC @ Rusted Studio | https://rustedstudio.itch.io/cybertracks-volume-1 | CC BY-SA 4.0 | **Yes** (in-game) | in |
+| 100+ Song Music Library | SuloSounds | https://sulosounds.itch.io/100-songs | CC0 | No | **not downloaded** (page says unavailable / purchase required, 2026-12-01) |
 
 ## Attribution text to put on the in-game credits screen
-Only add a line once the asset is actually used in the game.
+Only add a line once the asset is actually used in the game. In use now: Kenney Pixel UI Pack and m5x7 (both CC0, no credit needed).
 - Pixel dog sprites by Benvictus
 - Sewer tileset by NuraPixel
 - Battle backgrounds by Willibab / Monsteretrope

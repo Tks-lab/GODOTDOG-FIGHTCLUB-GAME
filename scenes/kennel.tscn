@@ -28,37 +28,49 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 8
+theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
+theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 6
 
 [node name="Layout" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
-[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+[node name="HeaderPanel" type="PanelContainer" parent="Margin/Layout"]
 layout_mode = 2
-theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="Margin/Layout/Header"]
+[node name="Header" type="HBoxContainer" parent="Margin/Layout/HeaderPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.98, 0.8, 0.3, 1)
 text = "KENNEL"
 
-[node name="MoneyLabel" type="Label" parent="Margin/Layout/Header"]
+[node name="MoneyLabel" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.9, 0.5, 1)
 text = "$0"
 
-[node name="DateLabel" type="Label" parent="Margin/Layout/Header"]
+[node name="DateLabel" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Week 1  Day 1/7"
 
-[node name="HeatLabel" type="Label" parent="Margin/Layout/Header"]
+[node name="DayProgress" type="ProgressBar" parent="Margin/Layout/HeaderPanel/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 10)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="HeatLabel" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.5, 0.45, 1)
@@ -70,10 +82,95 @@ layout_mode = 2
 size_flags_vertical = 3
 select_mode = 1
 
+[node name="CostLabel" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.68, 0.75, 1)
+text = "Food $0/day   Training + vet $0/week"
+
 [node name="Footer" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PauseButton" type="Button" parent="Margin/Layout/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Pause"
+
+[node name="Speed1Button" type="Button" parent="Margin/Layout/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "1x"
+
+[node name="Speed2Button" type="Button" parent="Margin/Layout/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "2x"
+
+[node name="Speed4Button" type="Button" parent="Margin/Layout/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "4x"
+
+[node name="LogLabel" type="Label" parent="Margin/Layout/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+horizontal_alignment = 1
+clip_text = true
 
 [node name="BackButton" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Main Menu"
+
+[node name="FightCardPopup" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="FightCardPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="FightCardPopup/Center"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="FightCardPopup/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="FightCardPopup/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.8, 0.3, 1)
+theme_override_font_sizes/font_size = 32
+text = "FIGHT NIGHT"
+horizontal_alignment = 1
+
+[node name="FightCardLabel" type="Label" parent="FightCardPopup/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Week 1 fight card"
+horizontal_alignment = 1
+
+[node name="ContinueButton" type="Button" parent="FightCardPopup/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Continue to next week"

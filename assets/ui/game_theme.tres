@@ -1,0 +1,119 @@
+[gd_resource type="Theme" load_steps=16 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/m5x7.ttf" id="1_font"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/colored/yellow.png" id="2_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/colored/yellow_pressed.png" id="3_btn_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/colored/grey.png" id="4_btn_disabled"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/ancient/grey.png" id="5_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/ancient/grey_pressed.png" id="6_inset"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/colored/green.png" id="7_fill"]
+
+[sub_resource type="StyleBoxTexture" id="button_normal"]
+texture = ExtResource("2_btn")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 5.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="button_hover"]
+texture = ExtResource("2_btn")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 5.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+modulate_color = Color(1, 1, 0.85, 1)
+
+[sub_resource type="StyleBoxTexture" id="button_pressed"]
+texture = ExtResource("3_btn_pressed")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="button_disabled"]
+texture = ExtResource("4_btn_disabled")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 5.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="panel"]
+texture = ExtResource("5_panel")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 5.0
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="inset"]
+texture = ExtResource("6_inset")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="fill"]
+texture = ExtResource("7_fill")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="row_selected"]
+bg_color = Color(0.98, 0.8, 0.3, 0.35)
+
+[sub_resource type="StyleBoxEmpty" id="focus"]
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 16
+Button/colors/font_color = Color(0.2, 0.14, 0.05, 1)
+Button/colors/font_hover_color = Color(0.2, 0.14, 0.05, 1)
+Button/colors/font_pressed_color = Color(0.2, 0.14, 0.05, 1)
+Button/colors/font_hover_pressed_color = Color(0.2, 0.14, 0.05, 1)
+Button/colors/font_focus_color = Color(0.2, 0.14, 0.05, 1)
+Button/colors/font_disabled_color = Color(0.35, 0.35, 0.4, 1)
+Button/styles/normal = SubResource("button_normal")
+Button/styles/hover = SubResource("button_hover")
+Button/styles/pressed = SubResource("button_pressed")
+Button/styles/hover_pressed = SubResource("button_pressed")
+Button/styles/disabled = SubResource("button_disabled")
+Button/styles/focus = SubResource("focus")
+Label/colors/font_color = Color(0.95, 0.94, 0.9, 1)
+Panel/styles/panel = SubResource("panel")
+PanelContainer/styles/panel = SubResource("panel")
+ProgressBar/styles/background = SubResource("inset")
+ProgressBar/styles/fill = SubResource("fill")
+Tree/colors/font_color = Color(0.95, 0.94, 0.9, 1)
+Tree/colors/title_button_color = Color(0.98, 0.8, 0.3, 1)
+Tree/constants/v_separation = 2
+Tree/styles/panel = SubResource("inset")
+Tree/styles/focus = SubResource("focus")
+Tree/styles/selected = SubResource("row_selected")
+Tree/styles/selected_focus = SubResource("row_selected")
+Tree/styles/title_button_normal = SubResource("inset")
+Tree/styles/title_button_hover = SubResource("inset")
+Tree/styles/title_button_pressed = SubResource("inset")

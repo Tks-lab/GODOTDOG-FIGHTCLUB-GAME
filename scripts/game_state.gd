@@ -1,15 +1,23 @@
 extends Node
 ## Autoload "GameState": the single source of truth for the running game.
+## Time lives in a pure WeekClock; costs come from the pure Economy class.
 
 signal money_changed(new_amount: int)
 signal date_changed(new_week: int, new_day: int)
 signal speed_changed(new_speed: int)
+signal paused_changed(is_paused: bool)
 signal police_heat_changed(new_heat: float)
 signal dogs_changed
+## A day ended and food was paid for.
+signal day_passed(food_cost: int)
+## Day 7 began. The clock is frozen until finish_fight_card().
+signal fight_card_due(card_week: int)
+## A new week began and last week's training and vet bills were paid.
+signal week_started(upkeep_cost: int)
 
 const STARTING_MONEY: int = 1000
-const DAYS_PER_WEEK: int = 7
-const SPEEDS: Array[int] = [1, 2, 4]
+const DAYS_PER_WEEK: int = WeekClock.DAYS_PER_WEEK
+const SPEEDS: Array[int] = WeekClock.SPEEDS
 const HEAT_MAX: float = 100.0
 const STARTER_DOG_PATHS: Array[String] = [
 	"res://data/dogs/brick.tres",
@@ -17,27 +25,37 @@ const STARTER_DOG_PATHS: Array[String] = [
 	"res://data/dogs/dash.tres",
 ]
 
+var clock: WeekClock = WeekClock.new()
+
+## Can go negative: that is debt.
 var money: int = STARTING_MONEY:
 	set(value):
 		money = value
 		money_changed.emit(money)
 
-var week: int = 1:
-	set(value):
-		week = maxi(value, 1)
-		date_changed.emit(week, day)
+var week: int:
+	get:
+		return clock.week
 
 ## Day of the week, 1-7. Fight card happens on day 7.
-var day: int = 1:
-	set(value):
-		day = clampi(value, 1, DAYS_PER_WEEK)
-		date_changed.emit(week, day)
+var day: int:
+	get:
+		return clock.day
 
 ## Time multiplier: one of SPEEDS.
-var speed: int = 1:
+var speed: int:
+	get:
+		return clock.speed
 	set(value):
-		speed = value if value in SPEEDS else 1
-		speed_changed.emit(speed)
+		clock.speed = value
+		speed_changed.emit(clock.speed)
+
+var paused: bool:
+	get:
+		return clock.paused
+	set(value):
+		clock.paused = value
+		paused_changed.emit(clock.paused)
 
 ## 0-100. High heat brings police events.
 var police_heat: float = 0.0:
@@ -47,16 +65,23 @@ var police_heat: float = 0.0:
 
 var owned_dogs: Array[DogData] = []
 
+var _fight_card_announced: bool = false
+
 
 func _ready() -> void:
 	new_game()
 
 
+func _process(delta: float) -> void:
+	advance_time(delta)
+
+
+## Starts a fresh game, paused on week 1 day 1.
 func new_game() -> void:
+	clock.reset()
+	clock.paused = true
+	_fight_card_announced = false
 	money = STARTING_MONEY
-	week = 1
-	day = 1
-	speed = 1
 	police_heat = 0.0
 	owned_dogs.clear()
 	for path: String in STARTER_DOG_PATHS:
@@ -67,6 +92,39 @@ func new_game() -> void:
 		# Duplicate so play never edits the .tres templates.
 		owned_dogs.append(dog.duplicate(true) as DogData)
 	dogs_changed.emit()
+	date_changed.emit(week, day)
+	speed_changed.emit(speed)
+	paused_changed.emit(paused)
+
+
+## Feeds real seconds into the clock and pays for every day that passes.
+func advance_time(delta: float) -> void:
+	var days_passed: int = clock.advance(delta)
+	for i: int in days_passed:
+		_pay_for_day()
+	if days_passed > 0:
+		date_changed.emit(week, day)
+	if clock.fight_card_pending and not _fight_card_announced:
+		_fight_card_announced = true
+		fight_card_due.emit(week)
+
+
+## Call when the fight card is over: pays day 7 food plus the week's
+## training and vet bills, then starts the next week.
+func finish_fight_card() -> void:
+	if not clock.fight_card_pending:
+		return
+	_pay_for_day()
+	var upkeep: int = Economy.total_weekly_upkeep(owned_dogs)
+	money -= upkeep
+	clock.finish_fight_card()
+	_fight_card_announced = false
+	date_changed.emit(week, day)
+	week_started.emit(upkeep)
+
+
+func day_fraction() -> float:
+	return clock.day_fraction()
 
 
 func add_dog(dog: DogData) -> void:
@@ -77,3 +135,9 @@ func add_dog(dog: DogData) -> void:
 func remove_dog(dog: DogData) -> void:
 	owned_dogs.erase(dog)
 	dogs_changed.emit()
+
+
+func _pay_for_day() -> void:
+	var food: int = Economy.total_daily_food(owned_dogs)
+	money -= food
+	day_passed.emit(food)

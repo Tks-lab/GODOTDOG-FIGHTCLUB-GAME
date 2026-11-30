@@ -1,6 +1,8 @@
 extends SceneTree
-## Headless smoke test: menu -> New Game -> kennel shows every owned dog.
+## Headless smoke test: menu -> New Game -> kennel -> play a full week.
 ## Run: godot --headless --path . -s tests/smoke_kennel.gd
+
+const DAY: float = WeekClock.SECONDS_PER_DAY
 
 var _failures: int = 0
 
@@ -19,15 +21,17 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	var game_state: Node = root.get_node("GameState")
-	var dogs: Array = game_state.get("owned_dogs")
+	var dogs: Array[DogData] = game_state.get("owned_dogs")
 	_check(dogs.size() == 3, "GameState starts with 3 dogs")
 	_check(game_state.get("money") == 1000, "starting money is 1000")
+	_check(game_state.get("paused") == true, "a new game starts paused")
+
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await process_frame
 	await process_frame
-	var button: Button = current_scene.get_node("%NewGameButton") as Button
-	_check(button != null, "main menu has a New Game button")
-	button.pressed.emit()
+	var new_game: Button = current_scene.get_node("%NewGameButton") as Button
+	_check(new_game != null, "main menu has a New Game button")
+	new_game.pressed.emit()
 	await process_frame
 	await process_frame
 	_check(current_scene != null and current_scene.name == "Kennel", "New Game opens the kennel")
@@ -35,5 +39,30 @@ func _run() -> void:
 	_check(table != null and table.get_root().get_child_count() == 3, "kennel table lists 3 dogs")
 	_check(table.columns == 11, "kennel table has 11 columns")
 	_check(table.get_root().get_child(0).get_text(0) == "Brick", "first row is Brick")
+
+	# Paused: time must not move.
+	game_state.call("advance_time", DAY * 3.0)
+	_check(game_state.get("day") == 1, "paused clock stays on day 1")
+
+	# Press 4x, then feed time by hand (no frames pass in between, so real time adds nothing).
+	(current_scene.get_node("%Speed4Button") as Button).pressed.emit()
+	_check(game_state.get("paused") == false and game_state.get("speed") == 4, "4x button unpauses at speed 4")
+	var food: int = Economy.total_daily_food(dogs)
+	var upkeep: int = Economy.total_weekly_upkeep(dogs)
+	game_state.call("advance_time", DAY / 4.0)
+	_check(game_state.get("day") == 2, "one day passes at 4x")
+	_check(game_state.get("money") == 1000 - food, "one day of food is charged")
+	game_state.call("advance_time", DAY * 5.0)
+	_check(game_state.get("day") == 7, "clock stops on day 7")
+	_check(game_state.get("money") == 1000 - food * 6, "six days of food are charged before fight day")
+	var popup: Control = current_scene.get_node("%FightCardPopup") as Control
+	_check(popup.visible, "fight card popup shows on day 7")
+
+	(current_scene.get_node("%ContinueButton") as Button).pressed.emit()
+	_check(not popup.visible, "popup closes on continue")
+	_check(game_state.get("week") == 2 and game_state.get("day") == 1, "next week starts on day 1")
+	_check(game_state.get("money") == 1000 - food * 7 - upkeep, "day 7 food and weekly upkeep are charged")
+
+	game_state.set("paused", true)
 	print("SMOKE %s" % ("FAILED" if _failures > 0 else "OK"))
 	quit(1 if _failures > 0 else 0)

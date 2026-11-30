@@ -12,7 +12,8 @@ Rules for every session in this project.
 - 32 px sprites. Base resolution 640x360, `viewport` stretch, integer scaling.
 - Nearest-neighbour filtering everywhere (project default is set; never enable filtering or mipmaps on pixel art).
 - Snap to whole pixels. No rotation or non-integer scaling of sprites.
-- Fonts: Pixelify Sans (project default), m5x7 at 16/32/48 once downloaded. No antialiasing.
+- Fonts: m5x7 is the project default; use it only at 16, 32 or 48. Pixelify Sans and Kenney Future are available for titles. No antialiasing.
+- UI: everything uses the project theme `assets/ui/game_theme.tres` (Kenney Pixel UI Pack 9-slices). Add new control styles to the theme, not per-node overrides.
 
 ## Folder layout
 ```
@@ -28,7 +29,8 @@ assets/DOWNLOAD_CHECKLIST.md
 data/                   custom Resource classes (*.gd)
 data/dogs/              DogData .tres files
 scenes/                 .tscn files
-scripts/                node scripts, autoloads, pure logic classes
+scripts/                node scripts, autoloads, pure logic classes (week_clock.gd, economy.gd)
+docs/                   screenshots (ignored by Godot)
 tests/                  GUT tests (test_*.gd) and smoke scripts
 CREDITS.md              every addon and asset
 ```
@@ -48,6 +50,8 @@ Godot is not on PATH. Executable: `C:\Users\ASUS\OneDrive\Desktop\Godot_v4.7.1-s
 - After adding a `class_name`, asset, autoload or input action: `godot --headless --path . --import`
 - Unit tests: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (config in `.gutconfig.json`)
 - Smoke test: `godot --headless --path . -s tests/smoke_kennel.gd`
+- Screenshots for a visual check (opens a window briefly): `godot --path . -s tests/screenshot_screens.gd -- <output_dir>`, then look at the PNGs.
+- The first `--import` after adding assets prints "No loader found" errors for files not imported yet; run it twice and judge the second run.
 - A run only passes if the exit code is 0 **and** the output has no `ERROR`, `SCRIPT ERROR` or `Parse Error` lines.
 
 ## "sort inbox"
@@ -56,4 +60,4 @@ When the user says **sort inbox**: unzip everything in `assets/inbox/` (each arc
 ## Build order
 data → kennel UI → week loop → fight sim → fight visuals → events → save/load.
 
-Done so far: `DogData`, `GameState`, main menu, kennel table. Next: the week loop.
+Done so far: `DogData`, `GameState`, main menu, kennel table, week loop (`WeekClock`, `Economy`, pause/1x/2x/4x, daily food and weekly upkeep, placeholder fight-card popup on day 7). Next: the fight sim.

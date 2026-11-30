@@ -58,7 +58,9 @@ Resume rule: read this file first, continue at the first unchecked item, tick it
 ## Finish
 - [x] Summary + next prompt for the weekly loop
 
-## Still open (needs the user)
-- [ ] Download the items in assets/DOWNLOAD_CHECKLIST.md into assets/inbox/, then say "sort inbox"
-- [ ] Swap kennel placeholder Controls for the Kenney UI theme once it is sorted
-- [ ] Look at the menu and kennel on screen (only checked headless and via MCP error output so far)
+## After setup
+- [x] All checklist assets downloaded and sorted (except SuloSounds 100 songs: unavailable)
+- [x] Kennel uses the Kenney Pixel UI theme (`assets/ui/game_theme.tres`) and m5x7
+- [x] Week loop: WeekClock + Economy (pure, tested), wired into GameState and the kennel
+- [x] Screens checked visually (docs/screens_week_loop.png)
+- [ ] Fight sim (next in the build order)
