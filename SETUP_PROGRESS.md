@@ -63,4 +63,13 @@ Resume rule: read this file first, continue at the first unchecked item, tick it
 - [x] Kennel uses the Kenney Pixel UI theme (`assets/ui/game_theme.tres`) and m5x7
 - [x] Week loop: WeekClock + Economy (pure, tested), wired into GameState and the kennel
 - [x] Screens checked visually (docs/screens_week_loop.png)
-- [ ] Fight sim (next in the build order)
+- [x] Intro (Lova, 2040, Annual Championship)
+- [x] 15 breeds, three weight classes, HP/Damage/Stamina/Speed
+- [x] Per-breed sprites and head icons (tools/generate_breed_sprites.gd)
+- [x] Fight sim with Tank/Biter/Speedster rules; breeds balanced by simulation
+- [x] Fight night: card, betting with bookie odds, animated arena, hype, purses, XP and levels, injuries
+- [x] Market: buy and sell, weekly stock, kennel capacity
+- [x] Arena and backdrop art (tools/generate_arena_art.gd), music, sound, credits screen
+- [ ] Random events: bookies, rivals, police heat consequences
+- [ ] Save/load and autosave
+- [ ] Kennel upgrades, breeding, training choices, Annual Championship

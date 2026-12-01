@@ -59,8 +59,14 @@ Status: **in** = in the repo. Raw downloads are kept in `assets/inbox/` (git-ign
 | Cyber Tracks Volume 1 (`music/cybertracks/`) | FabienC @ Rusted Studio | https://rustedstudio.itch.io/cybertracks-volume-1 | CC BY-SA 4.0 | **Yes** (in-game) | in |
 | 100+ Song Music Library | SuloSounds | https://sulosounds.itch.io/100-songs | CC0 | No | **not downloaded** (page says unavailable / purchase required, 2026-12-01) |
 
+## Made for this game
+| Item | Notes |
+|---|---|
+| Breed sprite sheets and head icons (`assets/sprites/dogs/breeds/`) | Derived from Pixel Dogs by Benvictus with `tools/generate_breed_sprites.gd`; credit Benvictus |
+| Arena, crowd and sewer-wall backdrops (`assets/tiles/backgrounds/arena/`) | Original, drawn by `tools/generate_arena_art.gd` |
+
 ## Attribution text to put on the in-game credits screen
-Only add a line once the asset is actually used in the game. In use now: Kenney Pixel UI Pack and m5x7 (both CC0, no credit needed).
+The in-game credits screen (`scripts/credits.gd`) must list every attribution-required asset that is in use. In use now: Pixel Dogs (Benvictus), Cyber Tracks (Rusted Studio), crowd sounds (Gregor Quendel), Kenney UI, impact and interface packs, m5x7, dog barks and growls. All are listed on that screen.
 - Pixel dog sprites by Benvictus
 - Sewer tileset by NuraPixel
 - Battle backgrounds by Willibab / Monsteretrope

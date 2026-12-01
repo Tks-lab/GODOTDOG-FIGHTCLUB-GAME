@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/intro.gd" id="1_intro"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/sewer_wall.png" id="2_wall"]
 
 [node name="Intro" type="Control"]
 layout_mode = 3
@@ -18,7 +19,7 @@ You have three fighters, a run-down kennel and ${money}. Feed them, train them, 
 
 Build the best kennel in the underground and win the Annual Championship."])
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,7 +27,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.06, 0.05, 0.09, 1)
+texture = ExtResource("2_wall")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.027, 0.045, 0.55)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -37,7 +48,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(440, 220)
+custom_minimum_size = Vector2(440, 200)
 layout_mode = 2
 
 [node name="Content" type="VBoxContainer" parent="Center/Panel"]

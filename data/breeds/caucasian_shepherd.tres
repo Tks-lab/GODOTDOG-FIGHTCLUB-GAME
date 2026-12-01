@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BreedData" format=3]
 
 [ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/caucasian_shepherd.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/caucasian_shepherd_head.png" id="3_head"]
 
 [resource]
 script = ExtResource("1_breed")
 id = &"caucasian_shepherd"
 breed_name = "Caucasian Shepherd"
 weight_class = 2
-archetype = 0
 description = "A mountain in a fur coat. Slow, enormous and almost impossible to stop."
+sprite_sheet = ExtResource("2_sheet")
+portrait = ExtResource("3_head")
 origin = "Caucasus"
 role = "Livestock guardian"
 weight_kg_min = 50
@@ -18,7 +21,7 @@ height_cm_max = 78
 top_speed_kmh = 35
 endurance = 2
 build = 2
-base_hp = 128
-base_damage = 84
+base_hp = 135
+base_damage = 87
 base_stamina = 53
 base_speed = 62

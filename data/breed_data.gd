@@ -24,6 +24,12 @@ const ARCHETYPE_NAMES: Array[String] = ["Tank", "Biter", "Speedster"]
 @export_enum("Tank", "Biter", "Speedster") var archetype: int = 0
 @export_multiline var description: String = ""
 
+@export_group("Art")
+## 8 x 9 frames of 72 x 56, built by tools/generate_breed_sprites.gd. See DogSprites for the layout.
+@export var sprite_sheet: Texture2D
+## 24 x 24 head icon.
+@export var portrait: Texture2D
+
 @export_group("Real-world reference (adult male)")
 @export var origin: String = ""
 @export var role: String = ""

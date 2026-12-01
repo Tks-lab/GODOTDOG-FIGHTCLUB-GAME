@@ -40,6 +40,9 @@ const ARCHETYPE_NAMES: Dictionary[Archetype, String] = {
 @export var injuries: Array[String] = []
 
 @export_group("Career")
+@export_range(1, 20) var level: int = 1
+## Experience toward the next level. See DogProgress.
+@export_range(0, 100) var xp: int = 0
 @export_range(0, 9999) var wins: int = 0
 @export_range(0, 9999) var losses: int = 0
 ## Market value in dollars.

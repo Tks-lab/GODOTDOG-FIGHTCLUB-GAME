@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BreedData" format=3]
 
 [ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/labrador_retriever.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/labrador_retriever_head.png" id="3_head"]
 
 [resource]
 script = ExtResource("1_breed")
 id = &"labrador_retriever"
 breed_name = "Labrador Retriever"
-weight_class = 0
-archetype = 0
 description = "Sturdy all-rounder with a big engine and no bad matchups."
+sprite_sheet = ExtResource("2_sheet")
+portrait = ExtResource("3_head")
 origin = "Canada"
 role = "Gun dog"
 weight_kg_min = 29
@@ -17,8 +19,7 @@ height_cm_min = 57
 height_cm_max = 62
 top_speed_kmh = 38
 endurance = 4
-build = 0
-base_hp = 80
-base_damage = 43
+base_hp = 84
+base_damage = 45
 base_stamina = 79
 base_speed = 70

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/sewer_wall.png" id="2_wall"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -11,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,54 +20,90 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.09, 0.08, 0.12, 1)
+texture = ExtResource("2_wall")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Rival" type="AnimatedSprite2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(118, 226)
+scale = Vector2(3, 3)
+flip_h = true
+
+[node name="Mascot" type="AnimatedSprite2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(522, 226)
+scale = Vector2(3, 3)
+
+[node name="TitleShadow" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_top = 38.0
+offset_bottom = 86.0
 grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Menu" type="VBoxContainer" parent="Center"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Title" type="Label" parent="Center/Menu"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.8, 0.3, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.05, 0.047, 0.07, 1)
+theme_override_font_sizes/font_size = 48
 text = "UNDERDOG FIGHT CLUB"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Center/Menu"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.68, 0.75, 1)
-text = "Run the kennel. Work the card."
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 35.0
+offset_bottom = 83.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
+theme_override_font_sizes/font_size = 48
+text = "UNDERDOG FIGHT CLUB"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="Center/Menu"]
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
+[node name="Subtitle" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 82.0
+offset_bottom = 98.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.85, 0.83, 0.9, 1)
+text = "2040. Run the kennel. Work the card. Win the championship."
+horizontal_alignment = 1
 
-[node name="NewGameButton" type="Button" parent="Center/Menu"]
+[node name="Menu" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -44.0
+offset_right = 80.0
+offset_bottom = 68.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="NewGameButton" type="Button" parent="Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
-size_flags_horizontal = 4
 text = "New Game"
 
-[node name="BreedsButton" type="Button" parent="Center/Menu"]
+[node name="BreedsButton" type="Button" parent="Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
-size_flags_horizontal = 4
 text = "Breeds"
 
-[node name="QuitButton" type="Button" parent="Center/Menu"]
+[node name="CreditsButton" type="Button" parent="Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
-size_flags_horizontal = 4
+text = "Credits"
+
+[node name="QuitButton" type="Button" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 2
 text = "Quit"
+
+[node name="PoseTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 3.0
+autostart = true

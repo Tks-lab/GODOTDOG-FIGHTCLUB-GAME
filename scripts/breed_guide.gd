@@ -1,28 +1,32 @@
 class_name BreedGuide
 extends Control
-## Breed guide: every breed grouped by weight class, with base stats and
-## the real-world figures they were derived from.
+## Breed guide: every breed grouped by weight class, with its sprite, base stats
+## and the real-world figures they were derived from.
 
 const MAIN_MENU_SCENE: String = "res://scenes/main_menu.tscn"
-const COLUMNS: Array[String] = ["Breed", "Type", "HP", "DMG", "STA", "SPD", "OVR", "kg", "cm", "km/h"]
+const COLUMNS: Array[String] = ["Breed", "Style", "OVR", "kg"]
 const NAME_COLUMN: int = 0
-const CLASS_COLOR: Color = Color(0.98, 0.8, 0.3)
+const CLASS_COLOR: Color = Color("fac84b")
 
 ## Scene to go back to. Set this before opening the guide.
 static var return_scene: String = MAIN_MENU_SCENE
 
 @onready var _breed_table: Tree = %BreedTable
+@onready var _dog_card: DogCard = %DogCard
 @onready var _detail_label: Label = %DetailLabel
 @onready var _back_button: Button = %BackButton
 
 
 func _ready() -> void:
+	Audio.play_music(&"kennel")
 	_setup_table()
 	_fill_table()
 	_breed_table.item_selected.connect(_on_item_selected)
 	_back_button.pressed.connect(_on_back_pressed)
 	_back_button.grab_focus()
-	_detail_label.text = "Select a breed to read about it. Dogs only fight inside their weight class."
+	var first: TreeItem = _breed_table.get_root().get_child(0).get_child(0)
+	first.select(NAME_COLUMN)
+	_on_item_selected()
 
 
 func _setup_table() -> void:
@@ -33,10 +37,9 @@ func _setup_table() -> void:
 		_breed_table.set_column_title(i, COLUMNS[i])
 		_breed_table.set_column_expand(i, i == NAME_COLUMN)
 		if i != NAME_COLUMN:
-			_breed_table.set_column_custom_minimum_width(i, 40)
-	_breed_table.set_column_custom_minimum_width(1, 68)
-	_breed_table.set_column_custom_minimum_width(7, 52)
-	_breed_table.set_column_custom_minimum_width(8, 52)
+			_breed_table.set_column_custom_minimum_width(i, 44)
+	_breed_table.set_column_custom_minimum_width(1, 72)
+	_breed_table.set_column_custom_minimum_width(3, 56)
 
 
 func _fill_table() -> void:
@@ -51,18 +54,13 @@ func _fill_table() -> void:
 			var cells: Array[String] = [
 				breed.breed_name,
 				breed.archetype_name(),
-				str(breed.base_hp),
-				str(breed.base_damage),
-				str(breed.base_stamina),
-				str(breed.base_speed),
 				str(breed.base_rating()),
 				"%d-%d" % [breed.weight_kg_min, breed.weight_kg_max],
-				"%d-%d" % [breed.height_cm_min, breed.height_cm_max],
-				str(breed.top_speed_kmh),
 			]
 			var row: TreeItem = _breed_table.create_item(header)
 			for i: int in cells.size():
 				row.set_text(i, cells[i])
+			row.set_icon(NAME_COLUMN, DogSprites.portrait_for(breed))
 			row.set_metadata(NAME_COLUMN, breed)
 
 
@@ -73,9 +71,8 @@ func _on_item_selected() -> void:
 	var breed: BreedData = item.get_metadata(NAME_COLUMN) as BreedData
 	if breed == null:
 		return
-	_detail_label.text = "%s - %s. %s, %s.\n%s" % [
-		breed.breed_name, breed.weight_class_name(), breed.role, breed.origin, breed.description,
-	]
+	_dog_card.show_breed(breed)
+	_detail_label.text = breed.description
 
 
 func _on_back_pressed() -> void:

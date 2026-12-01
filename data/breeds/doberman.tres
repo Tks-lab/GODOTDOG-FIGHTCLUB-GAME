@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BreedData" format=3]
 
 [ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/doberman.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/doberman_head.png" id="3_head"]
 
 [resource]
 script = ExtResource("1_breed")
@@ -9,6 +11,8 @@ breed_name = "Doberman"
 weight_class = 1
 archetype = 2
 description = "The fastest heavyweight. Long reach, sharp counters."
+sprite_sheet = ExtResource("2_sheet")
+portrait = ExtResource("3_head")
 origin = "Germany"
 role = "Guard dog"
 weight_kg_min = 40
@@ -18,7 +22,7 @@ height_cm_max = 72
 top_speed_kmh = 51
 endurance = 4
 build = 1
-base_hp = 89
+base_hp = 86
 base_damage = 55
 base_stamina = 77
 base_speed = 90

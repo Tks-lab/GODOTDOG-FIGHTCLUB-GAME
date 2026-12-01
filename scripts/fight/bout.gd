@@ -1,0 +1,31 @@
+class_name Bout
+extends RefCounted
+## One fight on tonight's card: an opponent waiting for one of the player's dogs.
+
+var weight_class: BreedData.WeightClass = BreedData.WeightClass.MIDDLEWEIGHT
+var opponent: DogData
+var opponent_kennel: String = ""
+## Filled in when the player enters a dog.
+var player_dog: DogData
+var bet: int = 0
+var odds: float = 2.0
+var result: FightResult
+## Money and experience from the fight, set when it is resolved.
+var purse_won: int = 0
+var bet_return: int = 0
+var xp_gained: int = 0
+var levels_gained: int = 0
+var injury: String = ""
+
+
+func is_done() -> bool:
+	return result != null
+
+
+func player_won() -> bool:
+	return result != null and result.winner == 0
+
+
+## Net change in money from this bout.
+func net_money() -> int:
+	return purse_won + bet_return - bet

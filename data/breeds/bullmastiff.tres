@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BreedData" format=3]
 
 [ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/bullmastiff.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/bullmastiff_head.png" id="3_head"]
 
 [resource]
 script = ExtResource("1_breed")
 id = &"bullmastiff"
 breed_name = "Bullmastiff"
 weight_class = 2
-archetype = 0
 description = "Built to pin, not to chase. Wins on weight and short bursts."
+sprite_sheet = ExtResource("2_sheet")
+portrait = ExtResource("3_head")
 origin = "England"
 role = "Estate guardian"
 weight_kg_min = 50
@@ -18,7 +21,7 @@ height_cm_max = 69
 top_speed_kmh = 35
 endurance = 2
 build = 2
-base_hp = 110
-base_damage = 74
+base_hp = 127
+base_damage = 85
 base_stamina = 57
 base_speed = 66

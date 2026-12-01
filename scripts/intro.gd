@@ -18,6 +18,7 @@ var _tween: Tween
 
 
 func _ready() -> void:
+	Audio.play_music(&"kennel")
 	_next_button.pressed.connect(_on_next_pressed)
 	_skip_button.pressed.connect(_go_to_kennel)
 	_next_button.grab_focus()

@@ -1,0 +1,172 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/dog_card.gd" id="1_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/stat_bar.tscn" id="2_bar"]
+
+[sub_resource type="StyleBoxFlat" id="xp_back"]
+bg_color = Color(0.106, 0.094, 0.137, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.059, 0.055, 0.078, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="xp_fill"]
+bg_color = Color(0.98, 0.784, 0.294, 1)
+anti_aliasing = false
+
+[node name="DogCard" type="PanelContainer"]
+custom_minimum_size = Vector2(216, 0)
+script = ExtResource("1_card")
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Stage" type="Control" parent="Content"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+
+[node name="Back" type="ColorRect" parent="Content/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.106, 0.094, 0.137, 1)
+
+[node name="Glow" type="ColorRect" parent="Content/Stage"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -70.0
+offset_top = -84.0
+offset_right = 70.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.165, 0.153, 0.2, 1)
+
+[node name="Floor" type="ColorRect" parent="Content/Stage"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.286, 0.314, 0.4, 1)
+
+[node name="FloorEdge" type="ColorRect" parent="Content/Stage"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -12.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.435, 0.471, 0.569, 1)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Content/Stage"]
+unique_name_in_owner = true
+position = Vector2(108, 24)
+scale = Vector2(2, 2)
+
+[node name="NameRow" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NameLabel" type="Label" parent="Content/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
+text = "Name"
+clip_text = true
+
+[node name="LevelLabel" type="Label" parent="Content/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Lv 1"
+
+[node name="XpBar" type="ProgressBar" parent="Content/NameRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 6)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("xp_back")
+theme_override_styles/fill = SubResource("xp_fill")
+step = 1.0
+show_percentage = false
+
+[node name="SubLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.72, 0.8, 1)
+theme_override_constants/line_spacing = -2
+text = "Breed
+Class  Style"
+
+[node name="HpBar" parent="Content" instance=ExtResource("2_bar")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "HP"
+bar_color = Color(0.851, 0.341, 0.388, 1)
+max_value = 160
+
+[node name="DamageBar" parent="Content" instance=ExtResource("2_bar")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "DMG"
+bar_color = Color(0.937, 0.573, 0.243, 1)
+
+[node name="StaminaBar" parent="Content" instance=ExtResource("2_bar")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "STA"
+bar_color = Color(0.435, 0.769, 0.451, 1)
+
+[node name="SpeedBar" parent="Content" instance=ExtResource("2_bar")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "SPD"
+bar_color = Color(0.31, 0.525, 0.839, 1)
+
+[node name="ConditionBar" parent="Content" instance=ExtResource("2_bar")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Cond"
+bar_color = Color(0.741, 0.722, 0.8, 1)
+suffix = "%"
+
+[node name="InfoLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Record 0-0   Rating 50   $100"
+clip_text = true
+
+[node name="StatusLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.72, 0.8, 1)
+text = "Temper 50   Loyalty 50"
+clip_text = true
+
+[node name="PoseTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 3.5
+autostart = true

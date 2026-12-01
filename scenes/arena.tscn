@@ -1,0 +1,399 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/arena.gd" id="1_arena"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_wall.png" id="2_wall"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/crowd_far.png" id="3_far"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/crowd_near.png" id="4_near"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_ring.png" id="5_ring"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_ropes.png" id="6_ropes"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_posts.png" id="7_posts"]
+[ext_resource type="Shader" path="res://shaders/hit_flash.gdshader" id="8_flash"]
+
+[sub_resource type="ShaderMaterial" id="flash_left"]
+shader = ExtResource("8_flash")
+shader_parameter/flash = 0.0
+shader_parameter/flash_color = Color(1, 1, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="flash_right"]
+shader = ExtResource("8_flash")
+shader_parameter/flash = 0.0
+shader_parameter/flash_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="bar_back"]
+bg_color = Color(0.106, 0.094, 0.137, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.051, 0.047, 0.071, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="hp_fill"]
+bg_color = Color(0.851, 0.341, 0.388, 1)
+border_width_bottom = 2
+border_color = Color(0.55, 0.2, 0.25, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="energy_fill"]
+bg_color = Color(0.435, 0.769, 0.451, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="hype_fill"]
+bg_color = Color(0.98, 0.784, 0.294, 1)
+border_width_bottom = 2
+border_color = Color(0.725, 0.541, 0.173, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="hud_panel"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 4.0
+bg_color = Color(0.051, 0.047, 0.071, 0.82)
+border_width_bottom = 2
+border_color = Color(0.98, 0.784, 0.294, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="say_panel"]
+content_margin_left = 6.0
+content_margin_top = 1.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.051, 0.047, 0.071, 0.82)
+anti_aliasing = false
+
+[sub_resource type="Gradient" id="spark_fade"]
+colors = PackedColorArray(1, 0.95, 0.7, 1, 0.98, 0.78, 0.29, 0)
+
+[node name="Arena" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_arena")
+
+[node name="World" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Wall" type="Sprite2D" parent="World"]
+texture = ExtResource("2_wall")
+centered = false
+
+[node name="CrowdFar" type="Sprite2D" parent="World"]
+unique_name_in_owner = true
+position = Vector2(0, 132)
+texture = ExtResource("3_far")
+centered = false
+
+[node name="CrowdNear" type="Sprite2D" parent="World"]
+unique_name_in_owner = true
+position = Vector2(0, 158)
+texture = ExtResource("4_near")
+centered = false
+
+[node name="Ring" type="Sprite2D" parent="World"]
+texture = ExtResource("5_ring")
+centered = false
+
+[node name="FighterLeft" type="AnimatedSprite2D" parent="World"]
+unique_name_in_owner = true
+material = SubResource("flash_left")
+position = Vector2(236, 238)
+scale = Vector2(2, 2)
+flip_h = true
+
+[node name="FighterRight" type="AnimatedSprite2D" parent="World"]
+unique_name_in_owner = true
+material = SubResource("flash_right")
+position = Vector2(404, 238)
+scale = Vector2(2, 2)
+
+[node name="HitSparks" type="CPUParticles2D" parent="World"]
+unique_name_in_owner = true
+emitting = false
+amount = 12
+lifetime = 0.4
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 320)
+initial_velocity_min = 60.0
+initial_velocity_max = 150.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color_ramp = SubResource("spark_fade")
+
+[node name="Ropes" type="Sprite2D" parent="World"]
+modulate = Color(1, 1, 1, 0.3)
+texture = ExtResource("6_ropes")
+centered = false
+
+[node name="Posts" type="Sprite2D" parent="World"]
+texture = ExtResource("7_posts")
+centered = false
+
+[node name="FloatLayer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 250.0
+offset_bottom = 46.0
+theme_override_styles/panel = SubResource("hud_panel")
+
+[node name="Rows" type="VBoxContainer" parent="LeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="LeftName" type="Label" parent="LeftPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.435, 0.64, 0.91, 1)
+text = "Your dog"
+clip_text = true
+
+[node name="HpRow" type="HBoxContainer" parent="LeftPanel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LeftHp" type="ProgressBar" parent="LeftPanel/Rows/HpRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("hp_fill")
+step = 0.0
+value = 100.0
+show_percentage = false
+
+[node name="LeftHpLabel" type="Label" parent="LeftPanel/Rows/HpRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = "100"
+horizontal_alignment = 2
+
+[node name="LeftEnergy" type="ProgressBar" parent="LeftPanel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("energy_fill")
+step = 0.0
+value = 100.0
+show_percentage = false
+
+[node name="RightPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 6.0
+offset_right = 634.0
+offset_bottom = 46.0
+theme_override_styles/panel = SubResource("hud_panel")
+
+[node name="Rows" type="VBoxContainer" parent="RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="RightName" type="Label" parent="RightPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.45, 0.5, 1)
+text = "Their dog"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="HpRow" type="HBoxContainer" parent="RightPanel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RightHpLabel" type="Label" parent="RightPanel/Rows/HpRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = "100"
+
+[node name="RightHp" type="ProgressBar" parent="RightPanel/Rows/HpRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("hp_fill")
+step = 0.0
+value = 100.0
+fill_mode = 1
+show_percentage = false
+
+[node name="RightEnergy" type="ProgressBar" parent="RightPanel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("energy_fill")
+step = 0.0
+value = 100.0
+fill_mode = 1
+show_percentage = false
+
+[node name="CenterPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 256.0
+offset_top = 6.0
+offset_right = 384.0
+offset_bottom = 46.0
+theme_override_styles/panel = SubResource("hud_panel")
+
+[node name="Rows" type="VBoxContainer" parent="CenterPanel"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="RoundLabel" type="Label" parent="CenterPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
+text = "ROUND 1"
+horizontal_alignment = 1
+
+[node name="HypeRow" type="HBoxContainer" parent="CenterPanel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HypeLabel" type="Label" parent="CenterPanel/Rows/HypeRow"]
+layout_mode = 2
+text = "HYPE"
+
+[node name="HypeBar" type="ProgressBar" parent="CenterPanel/Rows/HypeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("hype_fill")
+step = 0.0
+show_percentage = false
+
+[node name="Banner" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 70.0
+offset_bottom = 118.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
+theme_override_colors/font_outline_color = Color(0.051, 0.047, 0.071, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 48
+text = "ROUND 1"
+horizontal_alignment = 1
+
+[node name="SayPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -22.0
+offset_right = -150.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("say_panel")
+
+[node name="Commentary" type="Label" parent="SayPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Commentary"
+clip_text = true
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -146.0
+offset_top = -24.0
+offset_right = -6.0
+offset_bottom = -3.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="SpeedButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Speed 1x"
+
+[node name="SkipButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Skip"
+
+[node name="ResultPanel" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Center" type="CenterContainer" parent="ResultPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -140.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ResultPanel/Center"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="ResultPanel/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ResultTitle" type="Label" parent="ResultPanel/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
+theme_override_font_sizes/font_size = 32
+text = "VICTORY"
+horizontal_alignment = 1
+
+[node name="ResultText" type="Label" parent="ResultPanel/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Result"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="ResultPanel/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back to the card"

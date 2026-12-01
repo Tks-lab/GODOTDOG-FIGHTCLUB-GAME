@@ -2,8 +2,11 @@ extends GutTest
 ## Roster and balance checks for the breed data. See docs/BREEDS.md.
 
 const BREEDS_PER_CLASS: int = 5
-## No breed's rating may sit further than this from its class average.
-const RATING_BAND: float = 0.08
+const BalanceTool: GDScript = preload("res://tools/balance_breeds.gd")
+## Fights per pairing in the balance test. Enough to be stable, quick enough to run every time.
+const BALANCE_FIGHTS: int = 250
+## Every breed must win between 42% and 58% of its fights inside its class.
+const WIN_RATE_BAND: float = 0.08
 
 
 func test_all_fifteen_breeds_load() -> void:
@@ -13,6 +16,8 @@ func test_all_fifteen_breeds_load() -> void:
 	for breed: BreedData in breeds:
 		assert_ne(breed.breed_name, "", "breed has a name")
 		assert_ne(breed.description, "", "%s has a description" % breed.breed_name)
+		assert_not_null(breed.sprite_sheet, "%s has a sprite sheet" % breed.breed_name)
+		assert_not_null(breed.portrait, "%s has a portrait" % breed.breed_name)
 		ids[breed.id] = true
 	assert_eq(ids.size(), 15, "breed ids are unique")
 
@@ -22,14 +27,14 @@ func test_by_id_finds_a_breed() -> void:
 	assert_null(BreedCatalog.by_id(&"poodle"))
 
 
-func test_each_class_has_five_breeds_and_every_archetype() -> void:
+func test_each_class_has_five_breeds_and_every_style() -> void:
 	for weight_class: BreedData.WeightClass in BreedData.WEIGHT_CLASS_NAMES:
 		var breeds: Array[BreedData] = BreedCatalog.in_class(weight_class)
 		assert_eq(breeds.size(), BREEDS_PER_CLASS, BreedData.WEIGHT_CLASS_NAMES[weight_class])
-		var archetypes: Dictionary[int, bool] = {}
+		var styles: Dictionary[int, bool] = {}
 		for breed: BreedData in breeds:
-			archetypes[breed.archetype] = true
-		assert_eq(archetypes.size(), 3, "%s offers all three archetypes" % BreedData.WEIGHT_CLASS_NAMES[weight_class])
+			styles[breed.archetype] = true
+		assert_eq(styles.size(), 3, "%s offers all three styles" % BreedData.WEIGHT_CLASS_NAMES[weight_class])
 
 
 func test_classes_are_split_by_real_weight() -> void:
@@ -46,26 +51,33 @@ func test_classes_are_split_by_real_weight() -> void:
 
 func test_base_stats_are_in_range() -> void:
 	for breed: BreedData in BreedCatalog.all():
-		assert_between(breed.base_hp, 50, 150, "%s HP" % breed.breed_name)
-		assert_between(breed.base_damage, 20, 95, "%s damage" % breed.breed_name)
-		assert_between(breed.base_stamina, 20, 95, "%s stamina" % breed.breed_name)
-		assert_between(breed.base_speed, 20, 95, "%s speed" % breed.breed_name)
+		assert_between(breed.base_hp, 50, 160, "%s HP" % breed.breed_name)
+		assert_between(breed.base_damage, 20, 99, "%s damage" % breed.breed_name)
+		assert_between(breed.base_stamina, 20, 99, "%s stamina" % breed.breed_name)
+		assert_between(breed.base_speed, 20, 99, "%s speed" % breed.breed_name)
 
 
-func test_breeds_are_balanced_inside_their_class() -> void:
+func test_breeds_win_about_half_their_fights_inside_their_class() -> void:
 	for weight_class: BreedData.WeightClass in BreedData.WEIGHT_CLASS_NAMES:
 		var breeds: Array[BreedData] = BreedCatalog.in_class(weight_class)
-		var average: float = _average_rating(breeds)
+		var rates: Dictionary[StringName, float] = BalanceTool.win_rates(breeds, BALANCE_FIGHTS, 12345)
 		for breed: BreedData in breeds:
-			assert_almost_eq(float(breed.base_rating()), average, average * RATING_BAND, "%s rating vs class average" % breed.breed_name)
+			assert_almost_eq(rates[breed.id], 0.5, WIN_RATE_BAND, "%s win rate in class" % breed.breed_name)
 
 
-func test_heavier_classes_are_stronger_overall() -> void:
-	var middle: float = _average_rating(BreedCatalog.in_class(BreedData.WeightClass.MIDDLEWEIGHT))
-	var heavy: float = _average_rating(BreedCatalog.in_class(BreedData.WeightClass.HEAVYWEIGHT))
-	var super_heavy: float = _average_rating(BreedCatalog.in_class(BreedData.WeightClass.SUPER_HEAVYWEIGHT))
-	assert_gt(heavy, middle)
-	assert_gt(super_heavy, heavy)
+func test_heavier_classes_have_more_hp_and_damage() -> void:
+	var previous_hp: float = 0.0
+	var previous_damage: float = 0.0
+	for weight_class: BreedData.WeightClass in BreedData.WEIGHT_CLASS_NAMES:
+		var hp: float = 0.0
+		var damage: float = 0.0
+		for breed: BreedData in BreedCatalog.in_class(weight_class):
+			hp += breed.base_hp / float(BREEDS_PER_CLASS)
+			damage += breed.base_damage / float(BREEDS_PER_CLASS)
+		assert_gt(hp, previous_hp, "%s average HP" % BreedData.WEIGHT_CLASS_NAMES[weight_class])
+		assert_gt(damage, previous_damage, "%s average damage" % BreedData.WEIGHT_CLASS_NAMES[weight_class])
+		previous_hp = hp
+		previous_damage = damage
 
 
 func test_stats_follow_the_real_dogs() -> void:
@@ -73,12 +85,10 @@ func test_stats_follow_the_real_dogs() -> void:
 	var caucasian: BreedData = BreedCatalog.by_id(&"caucasian_shepherd")
 	var doberman: BreedData = BreedCatalog.by_id(&"doberman")
 	var bully: BreedData = BreedCatalog.by_id(&"american_bully")
-	assert_gt(caucasian.base_hp, husky.base_hp, "the heaviest dog has the most HP")
-	assert_gt(caucasian.base_damage, husky.base_damage, "and hits hardest")
+	assert_gt(caucasian.base_hp, husky.base_hp, "the giant has more HP than the sled dog")
+	assert_gt(caucasian.base_damage, husky.base_damage, "and hits harder")
 	assert_gt(husky.base_stamina, caucasian.base_stamina, "the sled dog outlasts the giant")
 	assert_gt(doberman.base_speed, bully.base_speed, "the Doberman outruns the Bully")
-	for breed: BreedData in BreedCatalog.all():
-		assert_lte(breed.base_hp, caucasian.base_hp, "the Caucasian Shepherd has the most HP")
 
 
 func test_factory_builds_a_dog_near_its_breed() -> void:
@@ -105,8 +115,9 @@ func test_factory_is_repeatable_with_the_same_seed() -> void:
 	assert_eq([a.max_hp, a.damage, a.stamina, a.speed], [b.max_hp, b.damage, b.stamina, b.speed])
 
 
-func _average_rating(breeds: Array[BreedData]) -> float:
-	var total: float = 0.0
-	for breed: BreedData in breeds:
-		total += breed.base_rating()
-	return total / breeds.size()
+func test_sprite_frames_have_every_animation() -> void:
+	var frames: SpriteFrames = DogSprites.frames_for(BreedCatalog.by_id(&"great_dane"))
+	for animation: StringName in DogSprites.ANIMATIONS:
+		assert_true(frames.has_animation(animation), "animation %s" % animation)
+		assert_gt(frames.get_frame_count(animation), 0, "%s has frames" % animation)
+	assert_eq(DogSprites.frames_for(BreedCatalog.by_id(&"great_dane")), frames, "frames are cached per breed")

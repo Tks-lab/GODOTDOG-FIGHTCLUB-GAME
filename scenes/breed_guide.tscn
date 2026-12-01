@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/breed_guide.gd" id="1_guide"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/sewer_wall.png" id="2_wall"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dog_card.tscn" id="3_card"]
 
 [node name="BreedGuide" type="Control"]
 layout_mode = 3
@@ -11,7 +13,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_guide")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,7 +21,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.12, 0.11, 0.15, 1)
+texture = ExtResource("2_wall")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -37,14 +39,38 @@ theme_override_constants/margin_bottom = 6
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="BreedTable" type="Tree" parent="Margin/Layout"]
-unique_name_in_owner = true
+[node name="HeaderPanel" type="PanelContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Margin/Layout/HeaderPanel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
+text = "BREED GUIDE"
+
+[node name="Note" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
+layout_mode = 2
+text = "Dogs only fight inside their weight class"
+
+[node name="Body" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="BreedTable" type="Tree" parent="Margin/Layout/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 select_mode = 1
 
+[node name="DogCard" parent="Margin/Layout/Body" instance=ExtResource("3_card")]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="Footer" type="HBoxContainer" parent="Margin/Layout"]
-custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_constants/separation = 8
 
@@ -55,12 +81,11 @@ size_flags_horizontal = 3
 [node name="DetailLabel" type="Label" parent="Margin/Layout/Footer/DetailPanel"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 1
 text = "Breed details"
-autowrap_mode = 3
+clip_text = true
 
 [node name="BackButton" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 8
+size_flags_vertical = 4
 text = "Back"

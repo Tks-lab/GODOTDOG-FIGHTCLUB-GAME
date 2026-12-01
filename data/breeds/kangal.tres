@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BreedData" format=3]
 
 [ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/kangal.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/kangal_head.png" id="3_head"]
 
 [resource]
 script = ExtResource("1_breed")
@@ -9,6 +11,8 @@ breed_name = "Kangal"
 weight_class = 2
 archetype = 1
 description = "Tall, fast for his size and famous for his grip. The contender to beat."
+sprite_sheet = ExtResource("2_sheet")
+portrait = ExtResource("3_head")
 origin = "Turkey"
 role = "Livestock guardian"
 weight_kg_min = 50
@@ -18,7 +22,7 @@ height_cm_max = 81
 top_speed_kmh = 50
 endurance = 4
 build = 2
-base_hp = 104
-base_damage = 69
+base_hp = 106
+base_damage = 70
 base_stamina = 74
 base_speed = 86

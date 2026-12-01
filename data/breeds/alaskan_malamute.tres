@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="BreedData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BreedData" format=3]
 
 [ext_resource type="Script" path="res://data/breed_data.gd" id="1_breed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/alaskan_malamute.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dogs/breeds/alaskan_malamute_head.png" id="3_head"]
 
 [resource]
 script = ExtResource("1_breed")
 id = &"alaskan_malamute"
 breed_name = "Alaskan Malamute"
 weight_class = 1
-archetype = 0
 description = "A freight hauler. Not flashy, but he will still be there in round ten."
+sprite_sheet = ExtResource("2_sheet")
+portrait = ExtResource("3_head")
 origin = "Alaska"
 role = "Freight sled dog"
 weight_kg_min = 36
@@ -17,8 +20,7 @@ height_cm_min = 61
 height_cm_max = 66
 top_speed_kmh = 40
 endurance = 5
-build = 0
-base_hp = 89
-base_damage = 48
+base_hp = 105
+base_damage = 53
 base_stamina = 91
 base_speed = 73

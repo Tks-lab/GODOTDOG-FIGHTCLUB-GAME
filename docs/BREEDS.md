@@ -59,37 +59,66 @@ Speed   = 1.8 * v
 Rating  = (HP / 1.3 + Damage + Stamina + Speed) / 4
 ```
 
-## Balance pass
+## Balance pass (by simulation)
 
-The raw numbers are realistic but not fair: inside one class the best breed out-rated the worst by up to 20% (Kangal 81 vs Bullmastiff 67). Each breed was therefore scaled halfway toward its class average rating: every stat multiplied by `sqrt(class average / own rating)`. Strong breeds lose a little, weak breeds gain a little, and each breed keeps its shape (the Husky is still the stamina dog, the Bully still the slow hitter).
+The formula numbers above are only the starting point. Real balance comes from the fight simulation (`scripts/fight/fight_sim.gd`):
 
-Result: every breed is within 8% of its class average (enforced by a test), and class averages rise with weight.
+1. `tools/balance_breeds.gd` makes every breed fight every other breed in its weight class hundreds of times, at base stats.
+2. A breed that wins more than half its fights has its HP and Damage scaled down a little; one that wins less has them scaled up. Stamina and Speed are never touched, so each breed keeps its character.
+3. Repeat until every breed wins close to half its fights.
 
-| Breed | Class | Style | Raw HP/DMG/STA/SPD | Final HP | DMG | STA | SPD | Rating |
-|---|---|---|---|---|---|---|---|---|
-| Siberian Husky | Middleweight | Speedster | 68/36/90/81 | **68** | **36** | **90** | **81** | 65 |
-| Belgian Malinois | Middleweight | Biter | 73/45/90/86 | **70** | **44** | **87** | **83** | 67 |
-| Labrador Retriever | Middleweight | Tank | 79/43/78/68 | **80** | **43** | **79** | **70** | 63 |
-| German Shepherd | Middleweight | Biter | 82/50/78/86 | **79** | **49** | **75** | **83** | 67 |
-| American Bully | Middleweight | Tank | 82/56/54/54 | **87** | **60** | **58** | **58** | 61 |
-| Alaskan Malamute | Heavyweight | Tank | 87/48/90/72 | **89** | **48** | **91** | **73** | 70 |
-| Doberman | Heavyweight | Speedster | 91/56/78/92 | **89** | **55** | **77** | **90** | 73 |
-| Dogo Argentino | Heavyweight | Biter | 91/62/78/72 | **91** | **62** | **78** | **72** | 70 |
-| Cane Corso | Heavyweight | Biter | 97/65/66/81 | **97** | **65** | **66** | **81** | 72 |
-| Rottweiler | Heavyweight | Tank | 100/67/66/72 | **100** | **67** | **66** | **72** | 70 |
-| American Akita | Super Heavyweight | Biter | 102/62/66/63 | **107** | **65** | **69** | **66** | 71 |
-| Bullmastiff | Super Heavyweight | Tank | 105/70/54/63 | **110** | **74** | **57** | **66** | 70 |
-| Kangal | Super Heavyweight | Biter | 109/72/78/90 | **104** | **69** | **74** | **86** | 77 |
-| Great Dane | Super Heavyweight | Speedster | 126/76/54/81 | **123** | **75** | **53** | **79** | 75 |
-| Caucasian Shepherd | Super Heavyweight | Tank | 130/84/54/63 | **128** | **84** | **53** | **62** | 74 |
+The first run showed how wrong a paper rating can be: before tuning, win rates inside a class ran from 2% (American Akita) to 88% (Great Dane). After tuning every breed sits between 46% and 54%.
 
-- Middleweight average rating: 64.6 (range 61-67)
-- Heavyweight average rating: 71.1 (range 70-73)
-- Super Heavyweight average rating: 73.6 (range 70-77)
+Re-run the tool whenever the fight rules or a breed change:
 
-## Limits of this balance
+```
+godot --headless --path . -s tools/balance_breeds.gd              # report only
+godot --headless --path . -s tools/balance_breeds.gd -- --apply   # tune and save the .tres files
+godot --headless --path . -s tools/fight_stats.gd                 # knockout share, fight length, hype
+```
 
-- It balances a single rating number. Real balance depends on how the fight sim weighs each stat; once the sim exists, run every pairing inside each class a few thousand times and retune any breed that wins much more or less than half.
-- Stamina and Speed count the same as Damage in the rating. If the sim makes one of them matter more, the weights here need to follow.
-- Individual dogs vary by up to 10% per stat from their breed (`DogFactory`).
-- Style (Tank / Biter / Speedster) is a default per breed so each class offers all three; it has no rules attached yet.
+`tests/test_breeds.gd` fails if any breed's win rate in its class leaves 42-58%.
+
+## Final base stats
+
+| Breed | Class | Style | HP | DMG | STA | SPD |
+|---|---|---|---|---|---|---|
+| Siberian Husky | Middleweight | Speedster | 75 | 39 | 90 | 81 |
+| Belgian Malinois | Middleweight | Biter | 72 | 45 | 87 | 83 |
+| Labrador Retriever | Middleweight | Tank | 84 | 45 | 79 | 70 |
+| German Shepherd | Middleweight | Biter | 74 | 48 | 75 | 83 |
+| American Bully | Middleweight | Tank | 90 | 62 | 58 | 58 |
+| Alaskan Malamute | Heavyweight | Tank | 105 | 53 | 91 | 73 |
+| Doberman | Heavyweight | Speedster | 86 | 55 | 77 | 90 |
+| Dogo Argentino | Heavyweight | Biter | 104 | 72 | 78 | 72 |
+| Cane Corso | Heavyweight | Biter | 99 | 68 | 66 | 81 |
+| Rottweiler | Heavyweight | Tank | 101 | 69 | 66 | 72 |
+| American Akita | Super Heavyweight | Biter | 138 | 85 | 69 | 66 |
+| Bullmastiff | Super Heavyweight | Tank | 127 | 85 | 57 | 66 |
+| Kangal | Super Heavyweight | Biter | 106 | 70 | 74 | 86 |
+| Great Dane | Super Heavyweight | Speedster | 116 | 72 | 53 | 79 |
+| Caucasian Shepherd | Super Heavyweight | Tank | 135 | 87 | 53 | 62 |
+
+## What the stats and styles do in a fight
+
+- **HP**: what a dog can lose before a knockout. A hurt dog (condition under 100%) starts with less.
+- **Damage**: size of each hit.
+- **Speed**: how often a dog acts, and how often it connects.
+- **Stamina**: how slowly it tires. Tired dogs hit softer and act slower, so low-stamina giants fade in the late rounds.
+- **Tank**: takes 12% less damage and blocks half of a hit 15% of the time.
+- **Biter**: lands big hits (x1.5) far more often.
+- **Speedster**: is harder to hit and sometimes adds a quick second strike.
+- **Temper**: hot-headed dogs land more big hits but miss more.
+- **Loyalty**: a loyal dog may get up once from a knockout blow.
+
+Fights are four rounds. About three in four end in a knockout; the rest go to the judges.
+
+## Sprites
+
+Each breed has its own sheet in `assets/sprites/dogs/breeds/`, built by `tools/generate_breed_sprites.gd` from the Pixel Dogs pack by Benvictus: coat colours and markings per breed, dark or rust muzzles, prick ears where the breed has them, longer or shorter legs, and a heavier outline for stocky and fluffy breeds. Edit the `BREEDS` table in that tool and re-run it to change a look.
+
+## Limits
+
+- Balance is measured at base stats and level 1. Levels, injuries and individual variation (up to 10% per stat) shift real fights.
+- Weight classes are not balanced against each other on purpose; that is why classes exist.
+- The real-world figures are from memory of the breed standards and were not re-checked online.
