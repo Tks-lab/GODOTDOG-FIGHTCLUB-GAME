@@ -25,3 +25,9 @@ assets/inbox/*
 # Aseprite Wizard / GUT local output
 *.aseprite-wizard-tmp
 tests/results/
+
+# Asset packs whose licences forbid redistribution: kept on this PC only.
+# Get them from the links in assets/DOWNLOAD_CHECKLIST.md.
+assets/tiles/sewer_nurapixel/
+assets/tiles/backgrounds/willibab/
+assets/sprites/people/gangsters/

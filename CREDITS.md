@@ -1,7 +1,7 @@
 # Credits
 
 Every addon and asset in the project, or queued for it. **Attr.** = attribution required to ship.
-Status: **in** = in the repo. Raw downloads are kept in `assets/inbox/` (git-ignored).
+Status: **in** = in the project. Three packs are on the local disk only and are git-ignored because their licences forbid redistribution: the Nura Pixel sewer tileset, the CraftPix gangster pack and the Willibab battle backgrounds. The game does not use them yet. Raw downloads are kept in `assets/inbox/` (git-ignored).
 
 ## Engine and tools
 | Item | Author | Link | Licence | Attr. | Status |
