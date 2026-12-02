@@ -66,6 +66,7 @@ func _run() -> void:
 	# Jump to fight night.
 	_game.set("paused", false)
 	_game.call("advance_time", WeekClock.SECONDS_PER_DAY * 6.0)
+	await _open("res://scenes/kennel.tscn", "fight_night_popup")
 	await _open("res://scenes/fight_card.tscn", "fight_card")
 	(current_scene.get_node("%Bet50Button") as Button).pressed.emit()
 	(current_scene.get_node("%FightButton") as Button).pressed.emit()
@@ -78,12 +79,27 @@ func _run() -> void:
 	for n: int in 10:
 		await create_timer(0.45).timeout
 		await _shoot("arena_action_%d" % n)
+	(current_scene.get_node("%PauseButton") as Button).button_pressed = true
+	await _settle(6)
+	await _shoot("arena_paused")
+	(current_scene.get_node("%PauseButton") as Button).button_pressed = false
 	(current_scene.get_node("%SkipButton") as Button).pressed.emit()
 	await _settle(20)
 	await _shoot("arena_result")
 	(current_scene.get_node("%BackButton") as Button).pressed.emit()
 	await _settle(10)
 	await _shoot("fight_card_after")
+	var bouts: Array[Bout] = _game.get("bouts")
+	for i: int in bouts.size():
+		if bouts[i].is_open():
+			var bout_list: ItemList = current_scene.get_node("%BoutList") as ItemList
+			bout_list.select(i)
+			bout_list.item_selected.emit(i)
+			await _settle(4)
+			(current_scene.get_node("%DeclineButton") as Button).pressed.emit()
+			await _settle(6)
+			await _shoot("fight_card_declined")
+			break
 	quit(0)
 
 

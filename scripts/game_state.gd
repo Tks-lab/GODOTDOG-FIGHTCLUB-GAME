@@ -312,7 +312,7 @@ func enter_bout(bout: Bout, dog: DogData, bet: int) -> void:
 ## Puts the bout's two dogs on the floor and returns the live fight. The arena steps
 ## it and draws it; nothing is won or lost until finish_bout().
 func start_bout(bout: Bout) -> FightSim:
-	if bout.is_done() or bout.player_dog == null:
+	if not bout.is_open() or bout.player_dog == null:
 		return null
 	# Its own RNG, so the fight does not depend on what else happens while it is watched.
 	var fight_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -332,7 +332,7 @@ func resolve_bout(bout: Bout) -> FightResult:
 
 ## Applies every consequence of a finished fight: money, record, XP, condition, injuries.
 func finish_bout(bout: Bout, result: FightResult) -> void:
-	if bout.is_done() or bout.player_dog == null or result == null:
+	if not bout.is_open() or bout.player_dog == null or result == null:
 		return
 	var dog: DogData = bout.player_dog
 	bout.result = result
@@ -355,10 +355,33 @@ func finish_bout(bout: Bout, result: FightResult) -> void:
 	dogs_changed.emit()
 
 
+## Turns a bout down. Nobody fights, nothing is won or lost, and the dog that
+## was pencilled in is free for another bout. Returns false if it is too late.
+func decline_bout(bout: Bout) -> bool:
+	if not bout in bouts or not bout.is_open():
+		return false
+	bout.declined = true
+	bout.player_dog = null
+	bout.bet = 0
+	if current_bout == bout:
+		current_bout = null
+	return true
+
+
+## Stays home on fight night: every bout still on offer is turned down and the week ends.
+func decline_fight_night() -> void:
+	if not clock.fight_card_pending:
+		return
+	for bout: Bout in bouts:
+		decline_bout(bout)
+	finish_fight_card()
+
+
+## Bouts still on offer tonight.
 func bouts_left() -> int:
 	var left: int = 0
 	for bout: Bout in bouts:
-		if not bout.is_done():
+		if bout.is_open():
 			left += 1
 	return left
 

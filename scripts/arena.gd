@@ -70,6 +70,8 @@ var _walk_hold: Array[float] = [0.0, 0.0]
 var _shown_hp: Array[float] = [0.0, 0.0]
 var _was_cornered: Array[bool] = [false, false]
 var _order_pending: bool = false
+var _paused: bool = false
+var _crowd_tweens: Array[Tween] = []
 var _banner_tween: Tween
 var _sprites: Array[AnimatedSprite2D] = []
 var _shadows: Array[Sprite2D] = []
@@ -91,6 +93,8 @@ var _order_buttons: Dictionary[FightSim.Stance, Button] = {}
 @onready var _banner: Label = %Banner
 @onready var _commentary: Label = %Commentary
 @onready var _corner_box: Control = %CornerBox
+@onready var _pause_button: Button = %PauseButton
+@onready var _pause_panel: Control = %PausePanel
 @onready var _speed_button: Button = %SpeedButton
 @onready var _skip_button: Button = %SkipButton
 @onready var _result_panel: Control = %ResultPanel
@@ -141,6 +145,7 @@ func _ready() -> void:
 	_result_panel.hide()
 	for stance: FightSim.Stance in _order_buttons:
 		_order_buttons[stance].toggled.connect(_on_order_toggled)
+	_pause_button.toggled.connect(_set_paused)
 	_speed_button.pressed.connect(_on_speed_pressed)
 	_skip_button.pressed.connect(_on_skip_pressed)
 	_back_button.pressed.connect(_on_back_pressed)
@@ -163,6 +168,8 @@ func _start_demo() -> void:
 
 
 func _process(delta: float) -> void:
+	if _paused:
+		return
 	var step: float = delta * SPEEDS[_speed_index]
 	_phase_time += step
 	match _phase:
@@ -437,6 +444,8 @@ func _show_result() -> void:
 		lines.append("Injury: %s" % _bout.injury)
 	_result_text.text = "\n".join(lines)
 	_result_panel.show()
+	_set_paused(false)
+	_pause_button.hide()
 	_corner_box.hide()
 	_speed_button.hide()
 	_skip_button.hide()
@@ -530,12 +539,14 @@ func _shake(strength: float) -> void:
 
 
 func _start_crowd_bob() -> void:
+	_crowd_tweens.clear()
 	var near: Tween = create_tween().set_loops()
 	near.tween_property(_crowd_near, "position:y", CROWD_NEAR_Y + 1.0, 0.0).set_delay(0.45)
 	near.tween_property(_crowd_near, "position:y", CROWD_NEAR_Y, 0.0).set_delay(0.45)
 	var far: Tween = create_tween().set_loops()
 	far.tween_property(_crowd_far, "position:y", CROWD_FAR_Y + 1.0, 0.0).set_delay(0.6)
 	far.tween_property(_crowd_far, "position:y", CROWD_FAR_Y, 0.0).set_delay(0.6)
+	_crowd_tweens = [near, far]
 
 
 func _crowd_jump() -> void:
@@ -576,6 +587,21 @@ func _send_order() -> void:
 		_say("%s hears you." % _dogs[0].name)
 	else:
 		_say("%s takes a moment to listen." % _dogs[0].name)
+
+
+## Freezes the fight where it stands. Shouts still get through; the dog acts on them when it carries on.
+func _set_paused(paused: bool) -> void:
+	_paused = paused and _phase != Phase.DONE
+	_pause_button.set_pressed_no_signal(_paused)
+	_pause_panel.visible = _paused
+	for sprite: AnimatedSprite2D in _sprites:
+		sprite.speed_scale = 0.0 if _paused else SPEEDS[_speed_index]
+	_sparks.speed_scale = 0.0 if _paused else 1.0
+	for tween: Tween in _crowd_tweens:
+		if _paused:
+			tween.pause()
+		else:
+			tween.play()
 
 
 func _on_speed_pressed() -> void:

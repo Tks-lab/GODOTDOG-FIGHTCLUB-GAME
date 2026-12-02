@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/arena.gd" id="1_arena"]
 [ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_wall.png" id="2_wall"]
@@ -65,6 +65,12 @@ anti_aliasing = false
 
 [sub_resource type="ButtonGroup" id="corner_group"]
 allow_unpress = true
+
+[sub_resource type="InputEventKey" id="pause_key"]
+keycode = 80
+
+[sub_resource type="Shortcut" id="pause_shortcut"]
+events = [SubResource("pause_key")]
 
 [sub_resource type="Gradient" id="spark_fade"]
 colors = PackedColorArray(1, 0.95, 0.7, 1, 0.98, 0.78, 0.29, 0)
@@ -458,6 +464,16 @@ layout_mode = 2
 text = "Commentary"
 clip_text = true
 
+[node name="PauseButton" type="Button" parent="BottomBar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Pause the fight (P). You can still shout orders."
+theme_type_variation = &"DarkButton"
+toggle_mode = true
+shortcut = SubResource("pause_shortcut")
+shortcut_in_tooltip = false
+text = "Pause"
+
 [node name="SpeedButton" type="Button" parent="BottomBar"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -471,6 +487,37 @@ layout_mode = 2
 tooltip_text = "Skip to the result"
 theme_type_variation = &"DarkButton"
 text = "Skip"
+
+[node name="PausePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -90.0
+offset_top = 62.0
+offset_right = 90.0
+offset_bottom = 110.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="PausePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="PauseTitle" type="Label" parent="PausePanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="PauseHint" type="Label" parent="PausePanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Shout an order, then carry on."
+horizontal_alignment = 1
 
 [node name="ResultPanel" type="ColorRect" parent="."]
 unique_name_in_owner = true

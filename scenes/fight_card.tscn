@@ -433,6 +433,13 @@ theme_type_variation = &"DimLabel"
 clip_text = true
 text = "Each dog fights once a night. Winning bets pay the bookie odds."
 
+[node name="DeclineButton" type="Button" parent="Margin/Layout/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Turn this bout down. Nothing won, nothing lost."
+theme_type_variation = &"DarkButton"
+text = "Decline bout"
+
 [node name="EndButton" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2

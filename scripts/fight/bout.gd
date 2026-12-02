@@ -17,6 +17,8 @@ var odds: float = 2.0
 ## The bookie's price for each of the player's dogs that has been looked at.
 var odds_by_dog: Dictionary[DogData, float] = {}
 var result: FightResult
+## The player turned this bout down: nobody fights it.
+var declined: bool = false
 ## Money and experience from the fight, set when it is resolved.
 var purse_won: int = 0
 var bet_return: int = 0
@@ -27,6 +29,11 @@ var injury: String = ""
 
 func is_done() -> bool:
 	return result != null
+
+
+## Still on offer: not fought and not turned down.
+func is_open() -> bool:
+	return result == null and not declined
 
 
 func player_won() -> bool:

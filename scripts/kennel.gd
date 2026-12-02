@@ -40,6 +40,7 @@ var _selected: DogData
 @onready var _fight_card_popup: Control = %FightCardPopup
 @onready var _fight_card_label: Label = %FightCardLabel
 @onready var _continue_button: Button = %ContinueButton
+@onready var _decline_night_button: Button = %DeclineNightButton
 
 
 func _ready() -> void:
@@ -67,6 +68,7 @@ func _ready() -> void:
 	for speed: int in _speed_buttons:
 		_speed_buttons[speed].pressed.connect(_on_speed_pressed.bind(speed))
 	_continue_button.pressed.connect(_on_continue_pressed)
+	_decline_night_button.pressed.connect(_on_decline_night_pressed)
 	_market_button.pressed.connect(_go_to.bind(MARKET_SCENE))
 	_breeds_button.pressed.connect(_on_breeds_pressed)
 	_back_button.pressed.connect(_go_to.bind(MAIN_MENU_SCENE))
@@ -255,6 +257,12 @@ func _on_speed_pressed(speed: int) -> void:
 
 func _on_continue_pressed() -> void:
 	get_tree().change_scene_to_file(FIGHT_CARD_SCENE)
+
+
+## Stay home: the card goes on without you and the next week starts.
+func _on_decline_night_pressed() -> void:
+	GameState.decline_fight_night()
+	get_tree().change_scene_to_file(KENNEL_SCENE)
 
 
 func _on_breeds_pressed() -> void:

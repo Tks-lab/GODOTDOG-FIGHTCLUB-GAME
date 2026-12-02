@@ -290,3 +290,11 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Go to the arena"
+
+[node name="DeclineNightButton" type="Button" parent="FightCardPopup/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Stay home tonight. No fights, no purses; the week ends."
+theme_type_variation = &"DarkButton"
+text = "Decline"

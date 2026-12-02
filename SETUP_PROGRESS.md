@@ -75,5 +75,6 @@ Resume rule: read this file first, continue at the first unchecked item, tick it
 - [x] Round arena: the square ring is now a round pit (`arena_pit.png`, `arena_pit_front.png`), on the fight card too
 - [x] Live kennel yard: dogs wander, staff (vet, coach, cook) stand at their stations, click to pet, treat, check up, drill and feed (`KennelCare`, `StaffData`, `YardActor`, `StaffPopup`)
 - [x] Real-time fights: `FightSim` is a fixed-tick live sim (movement, wind-ups, dodges, blocks, knockdowns, 60-second bell); the arena runs it live with a walk-in through the gates, overhead health bars and corner shouts (Press / Steady / Cover up); `GameState.start_bout` / `finish_bout`; breeds rebalanced
+- [x] Decline buttons (the fight-night invitation in the kennel, single bouts on the card) and a Pause toggle in the arena
 - [ ] Save/load and autosave (will need to keep the daily and weekly care lists in `GameState`)
 - [ ] Kennel upgrades, breeding, hiring and levelling staff, Annual Championship

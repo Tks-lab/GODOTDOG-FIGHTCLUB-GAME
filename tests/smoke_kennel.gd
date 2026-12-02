@@ -158,6 +158,7 @@ func _run() -> void:
 	_check(bouts.size() >= 1 and bouts.size() <= 3, "fight night has 1 to 3 bouts")
 	var popup: Control = current_scene.get_node("%FightCardPopup") as Control
 	_check(popup.visible, "fight night popup shows on day 7")
+	_check((current_scene.get_node("%DeclineNightButton") as Button).visible, "the invitation can be declined")
 
 	# Fight card -> arena -> back.
 	_press("ContinueButton")
@@ -199,6 +200,23 @@ func _run() -> void:
 	_check(sim.finished or not is_equal_approx(sim.x[0], FightSim.START_INSET), "the dogs move around the pit")
 	var left_dog: AnimatedSprite2D = current_scene.get_node("%FighterLeft") as AnimatedSprite2D
 	_check(left_dog.position.x > 100.0, "the fighters are drawn where the fight has them")
+	# Pause: the fight stands still, a shout still gets through, then it carries on.
+	var pause_button: Button = current_scene.get_node("%PauseButton") as Button
+	var pause_panel: Control = current_scene.get_node("%PausePanel") as Control
+	_check(not pause_panel.visible, "the fight starts unpaused")
+	var paused_at: float = sim.time
+	pause_button.button_pressed = true
+	for n: int in 4:
+		current_scene.call("_process", 0.5)
+	_check(pause_panel.visible, "pausing says so")
+	_check(is_equal_approx(sim.time, paused_at), "a paused fight stands still")
+	(current_scene.get_node("%SteadyButton") as Button).button_pressed = true
+	await _frames(2)
+	_check(sim.orders[0] == FightSim.Stance.STEADY, "orders still get through while paused")
+	pause_button.button_pressed = false
+	current_scene.call("_process", 0.5)
+	_check(not pause_panel.visible, "the pause toggles off")
+	_check(sim.finished or sim.time > paused_at, "the fight carries on after the pause")
 	_press("SkipButton")
 	await _frames(4)
 	_check(bout.is_done(), "the bout is resolved")
@@ -212,6 +230,33 @@ func _run() -> void:
 	_press("BackButton")
 	await _frames()
 	_check(current_scene.name == "FightCard", "arena returns to the fight card")
+
+	# Decline another bout, if there is one left on the card.
+	var decline_button: Button = current_scene.get_node("%DeclineButton") as Button
+	var card_list: ItemList = current_scene.get_node("%BoutList") as ItemList
+	card_list.select(playable)
+	card_list.item_selected.emit(playable)
+	await _frames(1)
+	_check(decline_button.disabled, "a fought bout cannot be declined")
+	var spare: int = -1
+	for i: int in bouts.size():
+		if bouts[i].is_open():
+			spare = i
+			break
+	if spare >= 0:
+		card_list.select(spare)
+		card_list.item_selected.emit(spare)
+		await _frames(1)
+		var money_then: int = _game.get("money")
+		var left_then: int = _game.call("bouts_left")
+		_check(not decline_button.disabled, "an open bout can be declined")
+		decline_button.pressed.emit()
+		await _frames(1)
+		_check(bouts[spare].declined, "Decline turns the bout down")
+		_check(_game.call("bouts_left") == left_then - 1, "a declined bout leaves the card")
+		_check(_game.get("money") == money_then, "declining costs nothing")
+		_check(card_list.get_item_text(spare).ends_with("OFF"), "the card shows it was declined")
+		_check((current_scene.get_node("%FightButton") as Button).disabled, "a declined bout cannot be fought")
 
 	# End the night.
 	var week_money: int = _game.get("money")

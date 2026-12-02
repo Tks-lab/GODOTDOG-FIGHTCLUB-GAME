@@ -117,6 +117,57 @@ func test_resolving_a_bout_applies_every_consequence() -> void:
 	assert_eq(dog.wins + dog.losses, fights + 1)
 
 
+func test_declining_a_bout_costs_nothing_and_frees_the_dog() -> void:
+	_reach_fight_night()
+	var bout: Bout = GameState.bouts[0]
+	var dog: DogData = GameState.owned_dogs[0]
+	GameState.enter_bout(bout, dog, 100)
+	var money: int = GameState.money
+	var fights: int = dog.wins + dog.losses
+	var left: int = GameState.bouts_left()
+	assert_true(GameState.decline_bout(bout))
+	assert_true(bout.declined)
+	assert_false(bout.is_open())
+	assert_false(bout.is_done(), "a declined bout was never fought")
+	assert_eq(GameState.money, money, "no purse, no bet")
+	assert_eq(bout.net_money(), 0)
+	assert_eq(dog.wins + dog.losses, fights)
+	assert_eq(GameState.bouts_left(), left - 1)
+	assert_null(bout.player_dog, "the dog is free again")
+	assert_null(GameState.start_bout(bout), "a declined bout cannot be fought")
+	assert_null(GameState.resolve_bout(bout))
+	assert_false(GameState.decline_bout(bout), "it can only be declined once")
+
+
+func test_a_fought_bout_cannot_be_declined() -> void:
+	_reach_fight_night()
+	var bout: Bout = GameState.bouts[0]
+	GameState.enter_bout(bout, GameState.owned_dogs[0], 0)
+	GameState.resolve_bout(bout)
+	assert_false(GameState.decline_bout(bout))
+	assert_false(bout.declined)
+	assert_false(GameState.decline_bout(Bout.new()), "only bouts on tonight's card")
+
+
+func test_declining_fight_night_skips_to_next_week() -> void:
+	_reach_fight_night()
+	var dogs: Array[DogData] = GameState.owned_dogs
+	var records: Array[int] = []
+	for dog: DogData in dogs:
+		records.append(dog.wins + dog.losses)
+	var money: int = GameState.money
+	var bills: int = Economy.total_daily_food(dogs) + Economy.total_weekly_upkeep(dogs)
+	GameState.decline_fight_night()
+	assert_eq(GameState.week, 2)
+	assert_eq(GameState.day, 1)
+	assert_true(GameState.bouts.is_empty())
+	assert_eq(GameState.money, money - bills, "only the usual bills: no purses, no bets")
+	for i: int in dogs.size():
+		assert_eq(dogs[i].wins + dogs[i].losses, records[i], "nobody fought")
+	GameState.decline_fight_night()
+	assert_eq(GameState.week, 2, "nothing to decline outside fight night")
+
+
 func test_ending_the_night_starts_a_fresh_week() -> void:
 	_reach_fight_night()
 	GameState.owned_dogs[0].injuries.append("Black eye")

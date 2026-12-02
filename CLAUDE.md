@@ -85,7 +85,8 @@ main_menu -> intro -> kennel <-> market / breed_guide (random events pop up over
 - The same seed gives the same fight at any frame rate: `advance(delta)` runs whole ticks and returns each `FightEvent` once; `run_to_end()` finishes it; `FightSim.simulate(a, b, rng)` is the instant version the bookie and the balance tool use.
 - The arena reads `x` / `drawn_x(i)`, `state`, `stance`, `hp`, `energy`, `hype`, `seconds_left()` to draw, and plays sounds, numbers and commentary from the events. Screen x is `FLOOR_LEFT + sim x`.
 - **Corner shouts:** `sim.order(index, stance)` with `Stance.PRESS` / `STEADY` / `GUARD` (`AUTO` = the dog decides). A dog obeys after a delay set by its loyalty (`OBEY_SLOWEST` to `OBEY_FASTEST`). Only the player's dog (index 0, always on the left) gets orders.
-- A fight in the arena goes: walk in through the gates → bark → bell → fight → winner cheers → result panel. Skip ends it at once with the same rules.
+- A fight in the arena goes: walk in through the gates → bark → bell → fight → winner cheers → result panel. Skip ends it at once with the same rules. The Pause toggle (P) freezes the arena without touching the sim; shouts given while paused are obeyed when it carries on.
+- **Declining:** `GameState.decline_bout(bout)` turns one bout down (nothing won or lost, the dog is free again; the card shows it as OFF) and `decline_fight_night()` turns the whole night down from the day-7 popup and starts the next week. Use `bout.is_open()` (not fought, not declined) to ask whether a bout can still be fought.
 - After any change to `FightSim`: run `tools/fight_stats.gd` (aim for fights of about 30 seconds, roughly three bites in four landing), then `tools/balance_breeds.gd -- --apply`, then the tests.
 
 ## Care and staff

@@ -5,6 +5,7 @@ const ARENA_SCENE: String = "res://scenes/arena.tscn"
 const KENNEL_SCENE: String = "res://scenes/kennel.tscn"
 const WIN_COLOR: Color = Color("8fd98a")
 const LOSS_COLOR: Color = Color("ff8c66")
+const DECLINED_COLOR: Color = Color("9d99ad")
 const SPRITE_SCALE: int = 2
 const FLOOR_MARGIN: int = 8
 ## How far in from each side of the stage the two dogs stand.
@@ -36,6 +37,7 @@ var _bet_buttons: Dictionary[int, Button] = {}
 @onready var _odds_label: Label = %OddsLabel
 @onready var _result_label: Label = %ResultLabel
 @onready var _fight_button: Button = %FightButton
+@onready var _decline_button: Button = %DeclineButton
 @onready var _end_button: Button = %EndButton
 
 
@@ -47,6 +49,7 @@ func _ready() -> void:
 	_bout_list.item_selected.connect(_on_bout_selected)
 	_dog_list.item_selected.connect(_on_dog_selected)
 	_fight_button.pressed.connect(_on_fight_pressed)
+	_decline_button.pressed.connect(_on_decline_pressed)
 	_end_button.pressed.connect(_on_end_pressed)
 	_stage.resized.connect(_place_fighters)
 	_place_fighters()
@@ -54,7 +57,7 @@ func _ready() -> void:
 	_fill_bouts()
 	var first: int = 0
 	for i: int in GameState.bouts.size():
-		if not GameState.bouts[i].is_done():
+		if GameState.bouts[i].is_open():
 			first = i
 			break
 	if not GameState.bouts.is_empty():
@@ -72,7 +75,7 @@ func _refresh_night() -> void:
 			fought += 1
 			net += bout.net_money()
 	_night_label.text = "Fought %d of %d\nTonight: %s$%d" % [fought, GameState.bouts.size(), "+" if net >= 0 else "-", absi(net)]
-	_end_button.text = "End the night" if GameState.bouts_left() == 0 else "Skip the rest and end the night"
+	_end_button.text = "End the night" if GameState.bouts_left() == 0 else "Skip the rest"
 
 
 func _fill_bouts() -> void:
@@ -81,11 +84,15 @@ func _fill_bouts() -> void:
 		var line: String = "%s  %s" % [BreedData.WEIGHT_CLASS_SHORT[bout.weight_class], bout.opponent.name]
 		if bout.is_done():
 			line += "  WON" if bout.player_won() else "  LOST"
+		elif bout.declined:
+			line += "  OFF"
 		elif bout.grudge:
 			line += "  GRUDGE"
 		var index: int = _bout_list.add_item(line, DogSprites.portrait_for(bout.opponent.breed))
 		if bout.is_done():
 			_bout_list.set_item_custom_fg_color(index, WIN_COLOR if bout.player_won() else LOSS_COLOR)
+		elif bout.declined:
+			_bout_list.set_item_custom_fg_color(index, DECLINED_COLOR)
 
 
 ## Stands both dogs on the canvas, facing each other.
@@ -112,6 +119,7 @@ func _show_no_bouts() -> void:
 	_odds_label.text = ""
 	_result_label.text = ""
 	_fight_button.disabled = true
+	_decline_button.disabled = true
 	for amount: int in _bet_buttons:
 		_bet_buttons[amount].disabled = true
 
@@ -133,6 +141,8 @@ func _on_bout_selected(index: int) -> void:
 	_dog = null
 	if _bout.is_done():
 		_eligible = [_bout.player_dog]
+	elif _bout.declined:
+		_eligible = []
 	else:
 		_eligible = GameState.eligible_dogs(_bout)
 	for dog: DogData in _eligible:
@@ -146,7 +156,7 @@ func _on_bout_selected(index: int) -> void:
 
 func _on_dog_selected(index: int) -> void:
 	_dog = _eligible[index]
-	if not _bout.is_done():
+	if _bout.is_open():
 		_bet = mini(_bet, maxi(GameState.money, 0))
 		GameState.enter_bout(_bout, _dog, _bet)
 	_refresh_corner()
@@ -154,7 +164,7 @@ func _on_dog_selected(index: int) -> void:
 
 func _on_bet_pressed(amount: int) -> void:
 	_bet = amount
-	if _bout != null and _dog != null and not _bout.is_done():
+	if _bout != null and _dog != null and _bout.is_open():
 		_bout.bet = amount
 	_refresh_corner()
 
@@ -166,13 +176,16 @@ func _refresh_corner() -> void:
 		button.set_pressed_no_signal(amount == (_bout.bet if done else _bet))
 		button.disabled = done or _dog == null or amount > maxi(GameState.money, 0)
 	_fight_button.disabled = done or _dog == null
+	_decline_button.disabled = not _bout.is_open()
 	var foe: DogData = _bout.opponent
 	_vs_label.visible = _dog != null
 	_left_sprite.visible = _dog != null
 	if _dog == null:
 		_left_name.text = "No fighter"
 		_left_sub.text = ""
-		if _bout.required_dog != null:
+		if _bout.declined:
+			_message_label.text = "You turned this one down.\n%s goes home without a fight." % foe.name
+		elif _bout.required_dog != null:
 			_message_label.text = "This is %s's grudge match.\nHe is not fit to fight tonight." % _bout.required_dog.name
 		else:
 			_message_label.text = "No fit dog in this class.\nDogs need %d%% condition to fight." % GameState.MIN_FIGHT_CONDITION
@@ -211,12 +224,22 @@ func _refresh_corner() -> void:
 
 
 func _on_fight_pressed() -> void:
-	if _bout == null or _dog == null or _bout.is_done():
+	if _bout == null or _dog == null or not _bout.is_open():
 		return
 	_bout.bet = clampi(_bet, 0, maxi(GameState.money, 0))
 	# The arena runs the fight live; GameState applies the result when it ends.
 	GameState.current_bout = _bout
 	get_tree().change_scene_to_file(ARENA_SCENE)
+
+
+func _on_decline_pressed() -> void:
+	if _bout == null or not GameState.decline_bout(_bout):
+		return
+	var index: int = GameState.bouts.find(_bout)
+	_fill_bouts()
+	_refresh_night()
+	_bout_list.select(index)
+	_on_bout_selected(index)
 
 
 func _on_end_pressed() -> void:
