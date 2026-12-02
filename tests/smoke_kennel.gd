@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless smoke test of the whole loop:
-## menu -> intro -> kennel -> market -> a full week -> fight card -> arena -> next week.
+## menu -> intro -> kennel -> market -> an event -> a full week -> fight card -> arena -> next week.
 ## Run: godot --headless --path . -s tests/smoke_kennel.gd
 
 const DAY: float = WeekClock.SECONDS_PER_DAY
@@ -42,6 +42,8 @@ func _run() -> void:
 	_press("NewGameButton")
 	await _frames()
 	_game.call("new_game", 2040)
+	# Random events are triggered by hand below, so the money checks stay exact.
+	_game.set("events_enabled", false)
 	dogs = _game.get("owned_dogs")
 	_check(dogs.size() == 3, "a new game starts with 3 dogs")
 	_check(_game.get("money") == 1000, "starting money is 1000")
@@ -79,6 +81,24 @@ func _run() -> void:
 	_press("BackButton")
 	await _frames()
 	_check(current_scene.name == "Kennel", "market returns to the kennel")
+	_game.set("money", 1000)
+
+	# A random event: popup opens, a choice applies its outcome, Continue closes it.
+	var event_popup: Control = current_scene.get_node("%EventPopup") as Control
+	_check(not event_popup.visible, "no event popup to start with")
+	var active: ActiveEvent = _game.call("trigger_event", &"fan_envelope")
+	await _frames(1)
+	_check(active != null and event_popup.visible, "a triggered event opens the popup")
+	_check((event_popup.get_node("%TitleLabel") as Label).text == "For the dogs", "popup shows the event title")
+	_check((event_popup.get_node("%Choice1") as Button).visible and not (event_popup.get_node("%Choice3") as Button).visible, "popup shows one button per choice")
+	(event_popup.get_node("%Choice1") as Button).pressed.emit()
+	await _frames(1)
+	_check(_game.get("money") == 1060, "the choice pays out")
+	var event_continue: Button = event_popup.get_node("%ContinueButton") as Button
+	_check(event_continue.visible, "result is shown with a Continue button")
+	event_continue.pressed.emit()
+	await _frames(1)
+	_check(not event_popup.visible and _game.get("pending_event") == null, "Continue closes the event")
 	_game.set("money", 1000)
 
 	# Time: paused clock, then a full week fed by hand.

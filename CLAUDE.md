@@ -30,10 +30,12 @@ assets/DOWNLOAD_CHECKLIST.md
 data/                   custom Resource classes (*.gd)
 data/dogs/              DogData .tres files
 data/breeds/            BreedData .tres files (15 breeds, 3 weight classes)
+data/events/            EventData .tres files (random events; choices and outcomes are sub-resources)
 scenes/                 .tscn files
 scripts/                node scripts, autoloads, pure logic classes (week_clock.gd, economy.gd, dog_progress.gd)
 scripts/fight/          pure fight code: fight_sim.gd, fight_rewards.gd, fight_event.gd, fight_result.gd, bout.gd
-scripts/ui/             reusable UI scripts (dog_card.gd, stat_bar.gd); scenes in scenes/ui/
+scripts/events/         event code: event_picker.gd (pure), event_catalog.gd, active_event.gd
+scripts/ui/             reusable UI scripts (dog_card.gd, stat_bar.gd, event_popup.gd); scenes in scenes/ui/
 shaders/                .gdshader files
 tools/                  art and balance pipelines run from the command line (see "Tools")
 docs/                   BREEDS.md (breed research and balance method), screenshots (ignored by Godot)
@@ -70,10 +72,19 @@ When the user says **sort inbox**: unzip everything in `assets/inbox/` (each arc
 - Before changing breed numbers, read `docs/BREEDS.md`; keep it in step with the `.tres` files and keep `tests/test_breeds.gd` passing.
 
 ## Screens and flow
-main_menu -> intro -> kennel <-> market / breed_guide; on day 7: kennel -> fight_card <-> arena -> kennel (next week). Credits from the main menu.
+main_menu -> intro -> kennel <-> market / breed_guide (random events pop up over the kennel during the week); on day 7: kennel -> fight_card <-> arena -> kennel (next week). Credits from the main menu.
 - `GameState.resolve_bout()` decides and applies a fight (money, record, XP, condition, injuries, heat). `scenes/arena.tscn` only replays the `FightResult` event log; never put game rules in the arena.
 - Show a dog anywhere with the `DogCard` scene (`show_dog` / `show_breed`); get animations from `DogSprites.frames_for(breed)`.
 - Sound goes through the `Audio` autoload (`play`, `play_music`, `play_ambience`). Every button clicks automatically.
+
+## Random events
+- An event is an `EventData` resource in `data/events/` with two or three `EventChoice`s, each leading to an `EventOutcome` (and a `fail_outcome` when it is a gamble). To add one: write the `.tres`, add its path to `EventCatalog.EVENT_PATHS`, run the tests.
+- Text can use `{dog}`, `{breed}`, `{rival}` and `{amount}`. Set `needs_dog` / `needs_rival` / `needs_kennel_space` to match.
+- `EventPicker` (pure) decides which event fits: heat, week, money, kennel size, no repeats within 6 events. Police events get likelier as heat rises. At most 2 events a week, never on fight day.
+- `GameState` owns the flow: `event_triggered` pauses the clock, `choose_event_option(i)` applies the outcome, `close_event()` resumes. The popup (`scenes/ui/event_popup.tscn`) only shows it.
+- Outcomes that last the week (`odds_boost`, `benched_dogs`, `grudges`, `fight_night_cancelled`) reset in `finish_fight_card()`. Heat of 90 or more forces the `police_shutdown` event.
+- Tests switch events off with `GameState.events_enabled = false` and call `GameState.trigger_event(id)` when they want one.
+- Tone: cartoon and dry. Bribes, fines, grudges and vet visits; nobody gets hurt on purpose.
 
 ## Tools
 Run with `godot --headless --path . -s tools/<name>.gd`, then `--import`:
@@ -81,6 +92,7 @@ Run with `godot --headless --path . -s tools/<name>.gd`, then `--import`:
 - `generate_arena_art.gd` draws the arena, crowd and sewer-wall backdrops. All backdrop art is procedural; change it there, not by hand.
 - `balance_breeds.gd` (add `-- --apply` to save) levels win rates inside each weight class. Run it after any change to `FightSim` or to breed stats.
 - `fight_stats.gd` reports knockout share, fight length and hype.
+- `generate_ui_icons.gd` draws the event icons in `assets/ui/icons/`.
 
 ## Art direction
 - Palette: near-black purple walls (#191720 to #332f3f), steel-grey panels, gold (#fac84b) for titles and anything important, red/white/blue for the ring, green for money.
@@ -90,4 +102,4 @@ Run with `godot --headless --path . -s tools/<name>.gd`, then `--import`:
 ## Build order
 data → kennel UI → week loop → fight sim → fight visuals → events → save/load.
 
-Done so far: `DogData`, `GameState`, main menu, kennel table, week loop (`WeekClock`, `Economy`, pause/1x/2x/4x, daily food and weekly upkeep, placeholder fight-card popup on day 7). Intro screen (menu → intro → kennel). 15 breeds with weight classes, per-breed sprites and a breed guide. Fight sim with styles, balanced by simulation. Fight night (card, betting, animated arena, hype, purses, XP and levels, injuries). Market (buy and sell, weekly stock, kennel capacity 6). Music and sound. Credits screen. Next: random events (bookies, rivals; police heat has no effect yet), then save/load. Still to design: kennel upgrades, breeding, training choices, the Annual Championship.
+Done so far: `DogData`, `GameState`, main menu, kennel table, week loop (`WeekClock`, `Economy`, pause/1x/2x/4x, daily food and weekly upkeep, placeholder fight-card popup on day 7). Intro screen (menu → intro → kennel). 15 breeds with weight classes, per-breed sprites and a breed guide. Fight sim with styles, balanced by simulation. Fight night (card, betting, animated arena, hype, purses, XP and levels, injuries). Market (buy and sell, weekly stock, kennel capacity 6). Music and sound. Credits screen. Random events (14 events: police, bookie, rival kennels, kennel life; heat now matters). Next: save/load with autosave. Still to design: kennel upgrades, breeding, training choices, the Annual Championship.

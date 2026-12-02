@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/kennel.gd" id="1_kennel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/event_popup.tscn" id="4_event"]
 [ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/sewer_wall.png" id="2_wall"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dog_card.tscn" id="3_card"]
 
@@ -155,6 +156,11 @@ text = "Breeds"
 unique_name_in_owner = true
 layout_mode = 2
 text = "Menu"
+
+[node name="EventPopup" parent="." instance=ExtResource("4_event")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [node name="FightCardPopup" type="ColorRect" parent="."]
 unique_name_in_owner = true

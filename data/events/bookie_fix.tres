@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://data/event_data.gd" id="1_event"]
+[ext_resource type="Script" path="res://data/event_choice.gd" id="2_choice"]
+[ext_resource type="Script" path="res://data/event_outcome.gd" id="3_outcome"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("3_outcome")
+text = "{dog} watches fight night from the kennel, and does not look pleased about it."
+money = 200
+heat = 8.0
+dog_loyalty = -10
+special = 3
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("2_choice")
+label = "Take the $200"
+outcome = SubResource("outcome_1")
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("3_outcome")
+text = "{dog} seems to know you stood up for him."
+dog_loyalty = 4
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("3_outcome")
+text = "Sal's friends tip over the feed bins on their way out."
+money = -80
+dog_loyalty = 4
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("2_choice")
+label = "Refuse"
+success_chance = 0.7
+outcome = SubResource("outcome_2")
+fail_outcome = SubResource("outcome_3")
+
+[resource]
+script = ExtResource("1_event")
+id = &"bookie_fix"
+category = 1
+title = "Stay home money"
+body = "Sal wants {dog} off this week's card. \"Somebody big has money on the other dogs. Two hundred to keep him home.\""
+choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2")])
+min_week = 2
+needs_dog = true

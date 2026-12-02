@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://data/event_data.gd" id="1_event"]
+[ext_resource type="Script" path="res://data/event_choice.gd" id="2_choice"]
+[ext_resource type="Script" path="res://data/event_outcome.gd" id="3_outcome"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("3_outcome")
+text = "No fight card this week. The street goes quiet, and so does the heat."
+heat = -45.0
+special = 1
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("2_choice")
+label = "Wait it out"
+outcome = SubResource("outcome_1")
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("3_outcome")
+text = "A very expensive misunderstanding. The chains come off before fight night."
+money = -500
+heat = -30.0
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("2_choice")
+label = "Pay to reopen ($500)"
+requires_money = 500
+outcome = SubResource("outcome_2")
+
+[resource]
+script = ExtResource("1_event")
+id = &"police_shutdown"
+category = 0
+title = "Chained shut"
+body = "The commissioner has had enough. Officers are chaining the arena doors and nailing up a notice."
+choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2")])
+forced_only = true

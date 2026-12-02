@@ -6,10 +6,13 @@ const DAY: float = WeekClock.SECONDS_PER_DAY
 
 func before_each() -> void:
 	GameState.new_game(2040)
+	# Random events have their own tests; here they would only add noise.
+	GameState.events_enabled = false
 
 
 func after_all() -> void:
 	GameState.new_game(2040)
+	GameState.events_enabled = true
 
 
 func _reach_fight_night() -> void:

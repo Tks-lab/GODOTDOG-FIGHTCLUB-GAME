@@ -70,6 +70,6 @@ Resume rule: read this file first, continue at the first unchecked item, tick it
 - [x] Fight night: card, betting with bookie odds, animated arena, hype, purses, XP and levels, injuries
 - [x] Market: buy and sell, weekly stock, kennel capacity
 - [x] Arena and backdrop art (tools/generate_arena_art.gd), music, sound, credits screen
-- [ ] Random events: bookies, rivals, police heat consequences
+- [x] Random events: 14 events (police, bookie, rivals, kennel), heat consequences, grudge matches, tips, loans, strays
 - [ ] Save/load and autosave
 - [ ] Kennel upgrades, breeding, training choices, Annual Championship

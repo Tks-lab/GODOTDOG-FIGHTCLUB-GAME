@@ -13,6 +13,11 @@ const CONDITION_COLUMN: int = 5
 const INJURED_COLOR: Color = Color("ff8c66")
 const DEBT_COLOR: Color = Color("ff7366")
 const MONEY_COLOR: Color = Color("8fd98a")
+const HEAT_LOW_COLOR: Color = Color("bdb8cc")
+const HEAT_MID_COLOR: Color = Color("fac84b")
+const HEAT_HIGH_COLOR: Color = Color("ff7366")
+## Heat at which police events start to show up.
+const HEAT_WARNING: float = 25.0
 
 var _speed_buttons: Dictionary[int, Button] = {}
 
@@ -46,6 +51,7 @@ func _ready() -> void:
 	GameState.day_passed.connect(_on_day_passed)
 	GameState.week_started.connect(_on_week_started)
 	GameState.fight_card_due.connect(_on_fight_card_due)
+	GameState.event_resolved.connect(_on_event_resolved)
 	_dog_table.item_selected.connect(_on_dog_selected)
 	_pause_button.pressed.connect(_on_pause_pressed)
 	for speed: int in _speed_buttons:
@@ -148,6 +154,17 @@ func _on_date_changed(new_week: int, new_day: int) -> void:
 
 func _on_police_heat_changed(new_heat: float) -> void:
 	_heat_label.text = "Heat %d%%" % roundi(new_heat)
+	var color: Color = HEAT_LOW_COLOR
+	if new_heat >= GameState.SHUTDOWN_HEAT - 20.0:
+		color = HEAT_HIGH_COLOR
+	elif new_heat >= HEAT_WARNING:
+		color = HEAT_MID_COLOR
+	_heat_label.add_theme_color_override("font_color", color)
+
+
+func _on_event_resolved(active: ActiveEvent) -> void:
+	_log_label.text = active.title()
+	_refresh_time_buttons()
 
 
 func _on_day_passed(food_cost: int) -> void:
@@ -162,9 +179,12 @@ func _on_week_started(upkeep_cost: int) -> void:
 
 func _on_fight_card_due(card_week: int) -> void:
 	var count: int = GameState.bouts.size()
-	_fight_card_label.text = "Week %d fight card\n%d %s waiting at the arena." % [
-		card_week, count, "bout is" if count == 1 else "bouts are",
-	]
+	if GameState.fight_night_cancelled:
+		_fight_card_label.text = "Week %d\nThe arena is chained shut by the police.\nNo fights this week." % card_week
+	else:
+		_fight_card_label.text = "Week %d fight card\n%d %s waiting at the arena." % [
+			card_week, count, "bout is" if count == 1 else "bouts are",
+		]
 	_fight_card_popup.show()
 	_continue_button.grab_focus()
 	Audio.play(&"bell")

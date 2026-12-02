@@ -64,6 +64,7 @@ Status: **in** = in the project. Three packs are on the local disk only and are 
 |---|---|
 | Breed sprite sheets and head icons (`assets/sprites/dogs/breeds/`) | Derived from Pixel Dogs by Benvictus with `tools/generate_breed_sprites.gd`; credit Benvictus |
 | Arena, crowd and sewer-wall backdrops (`assets/tiles/backgrounds/arena/`) | Original, drawn by `tools/generate_arena_art.gd` |
+| Event icons (`assets/ui/icons/`) | Original, drawn by `tools/generate_ui_icons.gd` |
 
 ## Attribution text to put on the in-game credits screen
 The in-game credits screen (`scripts/credits.gd`) must list every attribution-required asset that is in use. In use now: Pixel Dogs (Benvictus), Cyber Tracks (Rusted Studio), crowd sounds (Gregor Quendel), Kenney UI, impact and interface packs, m5x7, dog barks and growls. All are listed on that screen.

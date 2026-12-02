@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://data/event_data.gd" id="1_event"]
+[ext_resource type="Script" path="res://data/event_choice.gd" id="2_choice"]
+[ext_resource type="Script" path="res://data/event_outcome.gd" id="3_outcome"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("3_outcome")
+text = "A bandage, a biscuit, and he is nearly good as new."
+money = -70
+dog_health = -5
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("2_choice")
+label = "Call the vet ($70)"
+requires_money = 70
+outcome = SubResource("outcome_1")
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("3_outcome")
+text = "He sleeps most of the week and still favours that paw."
+dog_health = -25
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("2_choice")
+label = "Let him rest"
+outcome = SubResource("outcome_2")
+
+[resource]
+script = ExtResource("1_event")
+id = &"gate_left_open"
+category = 2
+title = "The gate was open"
+body = "Somebody left the kennel gate open overnight. {dog} got into a scrap with a stray and came back limping."
+choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2")])
+needs_dog = true

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://data/event_data.gd" id="1_event"]
+[ext_resource type="Script" path="res://data/event_choice.gd" id="2_choice"]
+[ext_resource type="Script" path="res://data/event_outcome.gd" id="3_outcome"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("3_outcome")
+text = "Sal talks, you listen. Your winning bets pay a quarter more this week."
+money = -60
+special = 2
+special_amount = 1.25
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("2_choice")
+label = "Buy the tip ($60)"
+requires_money = 60
+outcome = SubResource("outcome_1")
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("3_outcome")
+text = "Sal shrugs. \"Your loss, boss.\""
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("2_choice")
+label = "No thanks"
+outcome = SubResource("outcome_2")
+
+[resource]
+script = ExtResource("1_event")
+id = &"bookie_tip"
+category = 1
+title = "A word from Slick Sal"
+body = "Slick Sal the bookie leans in close. \"I know which corners are soft this week. Sixty bucks and it is yours.\""
+choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2")])

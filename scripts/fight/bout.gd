@@ -5,6 +5,11 @@ extends RefCounted
 var weight_class: BreedData.WeightClass = BreedData.WeightClass.MIDDLEWEIGHT
 var opponent: DogData
 var opponent_kennel: String = ""
+## A grudge match from a rival's challenge: one named dog, bigger purse.
+var grudge: bool = false
+## If set, only this dog may take the bout.
+var required_dog: DogData
+var purse_multiplier: float = 1.0
 ## Filled in when the player enters a dog.
 var player_dog: DogData
 var bet: int = 0

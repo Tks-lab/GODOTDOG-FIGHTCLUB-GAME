@@ -25,7 +25,33 @@ func _run() -> void:
 	await _open("res://scenes/credits.tscn", "credits")
 	_game.call("new_game", 2040)
 	await _open("res://scenes/intro.tscn", "intro")
+	_game.set("events_enabled", false)
 	await _open("res://scenes/kennel.tscn", "kennel")
+	_game.set("police_heat", 62.0)
+	_game.call("trigger_event", &"police_raid")
+	await _settle(6)
+	await _shoot("event_police")
+	_popup_press("Choice2")
+	await _settle(6)
+	await _shoot("event_result")
+	_popup_press("ContinueButton")
+	_game.get("clock").set("week", 2)
+	_game.call("trigger_event", &"rival_challenge")
+	await _settle(6)
+	await _shoot("event_rival")
+	_popup_press("Choice1")
+	_popup_press("ContinueButton")
+	_game.call("trigger_event", &"stray_at_door")
+	await _settle(6)
+	await _shoot("event_stray")
+	_popup_press("Choice2")
+	_popup_press("ContinueButton")
+	_game.call("trigger_event", &"bookie_tip")
+	await _settle(6)
+	await _shoot("event_bookie")
+	_popup_press("Choice1")
+	_popup_press("ContinueButton")
+	_game.set("police_heat", 0.0)
 	await _open("res://scenes/market.tscn", "market")
 
 	# Jump to fight night.
@@ -46,6 +72,10 @@ func _run() -> void:
 	await _settle(10)
 	await _shoot("fight_card_after")
 	quit(0)
+
+
+func _popup_press(button_name: String) -> void:
+	(current_scene.get_node("%EventPopup").get_node("%" + button_name) as Button).pressed.emit()
 
 
 func _open(scene: String, shot_name: String) -> void:

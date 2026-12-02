@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://data/event_data.gd" id="1_event"]
+[ext_resource type="Script" path="res://data/event_choice.gd" id="2_choice"]
+[ext_resource type="Script" path="res://data/event_outcome.gd" id="3_outcome"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("3_outcome")
+text = "Miles of tunnel at dawn. {dog} comes back tired and tougher."
+dog_health = -5
+dog_stamina = 2
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("2_choice")
+label = "Roadwork"
+outcome = SubResource("outcome_1")
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("3_outcome")
+text = "The bag swings, the chain rattles. {dog} is hitting harder."
+dog_health = -5
+dog_damage = 2
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("2_choice")
+label = "Heavy bag"
+outcome = SubResource("outcome_2")
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("3_outcome")
+text = "Cone to cone, again and again. {dog} is a step quicker."
+dog_health = -5
+dog_speed = 2
+
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("2_choice")
+label = "Sprints"
+outcome = SubResource("outcome_3")
+
+[resource]
+script = ExtResource("1_event")
+id = &"extra_training"
+category = 3
+title = "Full of beans"
+body = "{dog} is bouncing off the walls this week. How do you use it?"
+choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+weight = 1.3
+needs_dog = true

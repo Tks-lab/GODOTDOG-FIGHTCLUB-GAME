@@ -72,6 +72,8 @@ func _fill_bouts() -> void:
 	_bout_list.clear()
 	for bout: Bout in GameState.bouts:
 		var line: String = "%s  %s" % [BreedData.WEIGHT_CLASS_SHORT[bout.weight_class], bout.opponent.name]
+		if bout.grudge:
+			line += "  GRUDGE"
 		if bout.is_done():
 			line += "  WON" if bout.player_won() else "  LOST"
 		var index: int = _bout_list.add_item(line, DogSprites.portrait_for(bout.opponent.breed))
@@ -81,8 +83,13 @@ func _fill_bouts() -> void:
 
 func _show_no_bouts() -> void:
 	_opponent_card.clear()
-	_kennel_label.text = "No bouts tonight"
-	_compare_label.text = "None of your dogs has a weight class on the card."
+	_dog_list.clear()
+	if GameState.fight_night_cancelled:
+		_kennel_label.text = "Arena closed\nBy order of the police"
+		_compare_label.text = "The doors are chained shut.\nThere is no fight card this week."
+	else:
+		_kennel_label.text = "No bouts tonight"
+		_compare_label.text = "None of your dogs has a weight class on the card."
 	_odds_label.text = ""
 	_result_label.text = ""
 	_fight_button.disabled = true
@@ -91,10 +98,11 @@ func _show_no_bouts() -> void:
 func _on_bout_selected(index: int) -> void:
 	_bout = GameState.bouts[index]
 	_opponent_card.show_dog(_bout.opponent)
-	_kennel_label.text = "%s\n%s  Purse $%d" % [
+	_kennel_label.text = "%s\n%s  Purse $%d%s" % [
 		_bout.opponent_kennel,
 		BreedData.WEIGHT_CLASS_NAMES[_bout.weight_class],
-		FightRewards.PURSE_WIN[_bout.weight_class],
+		roundi(FightRewards.PURSE_WIN[_bout.weight_class] * _bout.purse_multiplier),
+		"  GRUDGE" if _bout.grudge else "",
 	]
 	_dog_list.clear()
 	_dog = null
@@ -134,7 +142,10 @@ func _refresh_corner() -> void:
 		button.disabled = done or _dog == null or amount > maxi(GameState.money, 0)
 	_fight_button.disabled = done or _dog == null
 	if _dog == null:
-		_compare_label.text = "No fit dog in this class.\nDogs need %d%% condition to fight." % GameState.MIN_FIGHT_CONDITION
+		if _bout != null and _bout.required_dog != null:
+			_compare_label.text = "This is %s's grudge match.\nHe is not fit to fight tonight." % _bout.required_dog.name
+		else:
+			_compare_label.text = "No fit dog in this class.\nDogs need %d%% condition to fight." % GameState.MIN_FIGHT_CONDITION
 		_odds_label.text = ""
 		_result_label.text = ""
 		return
@@ -156,7 +167,8 @@ func _refresh_corner() -> void:
 	else:
 		_result_label.text = ""
 		var pays: String = "" if _bet == 0 else "   $%d pays $%d" % [_bet, FightRewards.payout(_bet, _bout.odds)]
-		_odds_label.text = "Bookie odds x%.2f%s" % [_bout.odds, pays]
+		var tip: String = "  (Sal's tip)" if GameState.odds_boost > 1.0 else ""
+		_odds_label.text = "Bookie odds x%.2f%s%s" % [_bout.odds, tip, pays]
 
 
 func _on_fight_pressed() -> void:
