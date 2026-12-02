@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://data/event_data.gd" id="1_event"]
+[ext_resource type="Script" path="res://data/event_choice.gd" id="2_choice"]
+[ext_resource type="Script" path="res://data/event_outcome.gd" id="3_outcome"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("3_outcome")
+text = "The tab is torn up and there is an envelope for dog food on the table. This week the house keeps half of every purse you earn."
+money = 150
+special = 7
+special_amount = 0.5
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("2_choice")
+label = "Fight for the house"
+outcome = SubResource("outcome_1")
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("3_outcome")
+text = "{dog} trots off to a good kennel across town without looking back. Much. The money keeps the lights on."
+special = 4
+special_amount = 0.8
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("2_choice")
+label = "Sell {dog} for ${amount}"
+outcome = SubResource("outcome_2")
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("3_outcome")
+text = "You count the coins twice and get on with it. A good fight night would fix all of this."
+
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("2_choice")
+label = "Tighten the belt"
+outcome = SubResource("outcome_3")
+
+[resource]
+script = ExtResource("1_event")
+id = &"in_the_red"
+category = 0
+title = "In the red"
+body = "The cash box is empty and the feed bill is on a tab. Word comes down from the bookie's box: \"The house does not like an empty corner. Fight for us this week and we wipe the slate clean.\""
+choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+scripted = true
+needs_dog = true

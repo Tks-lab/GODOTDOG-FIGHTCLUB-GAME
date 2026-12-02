@@ -14,6 +14,7 @@ const EVENT_PATHS: Array[String] = [
 	"res://data/events/extra_training.tres",
 	"res://data/events/off_his_food.tres",
 	"res://data/events/fan_envelope.tres",
+	"res://data/events/in_the_red.tres",
 ]
 
 

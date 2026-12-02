@@ -101,6 +101,22 @@ theme_type_variation = &"GoldLabel"
 theme_override_constants/line_spacing = -2
 text = "ANNUAL\nCHAMPIONSHIP"
 
+[node name="ContinueButton" type="Button" parent="MenuPanel/Menu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+text = "Continue"
+
+[node name="SaveLabel" type="Label" parent="MenuPanel/Menu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+theme_override_constants/line_spacing = -2
+text = "2040  Week 1  Day 1\n$1000   3 dogs"
+horizontal_alignment = 1
+
 [node name="NewGameButton" type="Button" parent="MenuPanel/Menu"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -138,6 +154,62 @@ grow_vertical = 0
 theme_type_variation = &"DimLabel"
 text = "A kennel tycoon from the tunnels under the city"
 horizontal_alignment = 1
+
+[node name="ConfirmPopup" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Center" type="CenterContainer" parent="ConfirmPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ConfirmPopup/Center"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="ConfirmPopup/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="ConfirmPopup/Center/Panel/Content"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "START OVER?"
+horizontal_alignment = 1
+
+[node name="ConfirmLabel" type="Label" parent="ConfirmPopup/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "A new kennel replaces the one you saved."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="ConfirmPopup/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="KeepButton" type="Button" parent="ConfirmPopup/Center/Panel/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Keep my kennel"
+
+[node name="StartOverButton" type="Button" parent="ConfirmPopup/Center/Panel/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DarkButton"
+text = "Start over"
 
 [node name="PoseTimer" type="Timer" parent="."]
 unique_name_in_owner = true

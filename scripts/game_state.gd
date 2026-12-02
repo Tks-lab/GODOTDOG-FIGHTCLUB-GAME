@@ -20,6 +20,8 @@ signal dog_cared(dog: DogData, care: StringName)
 signal event_triggered(active: ActiveEvent)
 ## The player chose; `active.result` holds what happened.
 signal event_resolved(active: ActiveEvent)
+## The run was written to disk.
+signal game_saved
 
 const PLAYER_NAME: String = "Lova"
 const START_YEAR: int = 2040
@@ -41,12 +43,15 @@ const SELL_SHARE: float = 0.7
 const MAX_BOUTS: int = 3
 ## Condition a dog needs to be allowed to fight.
 const MIN_FIGHT_CONDITION: int = 40
-const DAILY_RECOVERY: int = 4
-## Rival dogs gain a level every this many weeks.
-const WEEKS_PER_RIVAL_LEVEL: int = 3
+const DAILY_RECOVERY: int = 5
 const GRUDGE_PURSE_MULTIPLIER: float = 2.0
-## A grudge opponent is this many levels above the usual rivals.
+## A grudge opponent is this many levels above the dog it is after.
 const GRUDGE_LEVEL_BONUS: int = 1
+const DEFAULT_SAVE_PATH: String = "user://savegame.tres"
+## The event that starts when the kennel is in debt, and how many weeks the house
+## waits before it will pay a debt off again.
+const IN_THE_RED_EVENT: StringName = &"in_the_red"
+const BAILOUT_GAP_WEEKS: int = 4
 ## Strays arrive a little rough: each stat lands this far around the breed's base.
 const STRAY_VARIANCE: float = 0.12
 
@@ -108,6 +113,17 @@ var odds_boost: float = 1.0
 var benched_dogs: Array[DogData] = []
 ## Owed to the bookie after fight night.
 var debt_due: int = 0
+## Share of this week's purses the kennel keeps (less after a bailout).
+var purse_share: float = 1.0
+## The last week the house came round about the debt, and the last week it paid it off.
+var red_notice_week: int = 0
+var bailout_week: int = 0
+
+## Where the run is saved. Tests and scripted runs point this somewhere else.
+var save_path: String = DEFAULT_SAVE_PATH
+## Off until the main menu starts or continues a run, so tests and tools that use
+## GameState never write over the player's save.
+var autosave_enabled: bool = false
 ## Accepted challenges, turned into bouts on fight day.
 var grudges: Array[ActiveEvent] = []
 
@@ -131,6 +147,12 @@ func _process(delta: float) -> void:
 	advance_time(delta)
 
 
+func _notification(what: int) -> void:
+	# The window is closing: keep the run.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		autosave()
+
+
 ## Starts a fresh game, paused on week 1 day 1. Pass a seed for a repeatable game.
 func new_game(seed_value: int = -1) -> void:
 	if seed_value >= 0:
@@ -145,6 +167,9 @@ func new_game(seed_value: int = -1) -> void:
 	pending_event = null
 	recent_event_ids.clear()
 	debt_due = 0
+	red_notice_week = 0
+	bailout_week = 0
+	_resume_after_event = false
 	_reset_day_effects()
 	_reset_week_effects()
 	money = STARTING_MONEY
@@ -174,10 +199,16 @@ func advance_time(delta: float) -> void:
 		date_changed.emit(week, day)
 		if not clock.fight_card_pending:
 			_maybe_trigger_event(days_passed)
+			_maybe_offer_bailout()
 	if clock.fight_card_pending and not _fight_card_announced:
+		# Saved before the card is drawn up: a run that is closed during fight night
+		# comes back at the start of the night.
+		autosave()
 		_fight_card_announced = true
 		_build_fight_card()
 		fight_card_due.emit(week)
+	elif days_passed > 0:
+		autosave()
 
 
 ## Call when the fight card is over: pays day 7 food plus the week's
@@ -203,6 +234,7 @@ func finish_fight_card() -> void:
 	dogs_changed.emit()
 	date_changed.emit(week, day)
 	week_started.emit(upkeep)
+	autosave()
 
 
 func day_fraction() -> float:
@@ -246,6 +278,7 @@ func buy_dog(dog: DogData) -> bool:
 	owned_dogs.append(dog)
 	market_changed.emit()
 	dogs_changed.emit()
+	autosave()
 	return true
 
 
@@ -260,6 +293,7 @@ func sell_dog(dog: DogData) -> bool:
 	money += sell_price(dog)
 	owned_dogs.erase(dog)
 	dogs_changed.emit()
+	autosave()
 	return true
 
 
@@ -337,7 +371,8 @@ func finish_bout(bout: Bout, result: FightResult) -> void:
 	var dog: DogData = bout.player_dog
 	bout.result = result
 	var won: bool = result.winner == 0
-	bout.purse_won = roundi(FightRewards.purse(bout.weight_class, won, result.hype) * bout.purse_multiplier)
+	var purse: int = FightRewards.purse(bout.weight_class, won, result.hype, bout.opponent.level)
+	bout.purse_won = roundi(purse * bout.purse_multiplier * purse_share)
 	bout.bet_return = FightRewards.payout(bout.bet, bout.odds) if won else 0
 	money += bout.net_money()
 	if won:
@@ -353,6 +388,11 @@ func finish_bout(bout: Bout, result: FightResult) -> void:
 		dog.injuries.append(bout.injury)
 	dog.value = maxi(50, dog.value + (30 if won else -15))
 	dogs_changed.emit()
+
+
+## The winner's purse a bout is advertised at, before the crowd's bonus.
+func listed_purse(bout: Bout) -> int:
+	return roundi(FightRewards.listed_purse(bout.weight_class, bout.opponent.level) * bout.purse_multiplier * purse_share)
 
 
 ## Turns a bout down. Nobody fights, nothing is won or lost, and the dog that
@@ -399,14 +439,22 @@ func trigger_event(id: StringName) -> ActiveEvent:
 
 func can_choose(active: ActiveEvent, index: int) -> bool:
 	var choice: EventChoice = active.event.choices[index]
-	if money < choice.requires_money:
+	# Only a choice that costs something needs money: a kennel in debt can still say no.
+	if choice.requires_money > 0 and money < choice.requires_money:
 		return false
 	match choice.outcome.special:
 		EventOutcome.Special.SELL_DOG:
 			return active.dog != null and can_sell(active.dog)
 		EventOutcome.Special.ADD_STRAY:
 			return has_kennel_space() and active.other_dog != null
+		EventOutcome.Special.BAILOUT:
+			return can_be_bailed_out()
 	return true
+
+
+## The house pays a debt off once in a while, not every week.
+func can_be_bailed_out() -> bool:
+	return money < 0 and (bailout_week == 0 or week - bailout_week >= BAILOUT_GAP_WEEKS)
 
 
 ## Resolves the open event with the player's choice and applies what happens.
@@ -432,6 +480,18 @@ func close_event() -> void:
 	if _resume_after_event:
 		paused = false
 	_resume_after_event = false
+	autosave()
+
+
+## In debt? Once a week the house comes round with a way out.
+func _maybe_offer_bailout() -> void:
+	if not events_enabled or pending_event != null or money >= 0 or red_notice_week == week:
+		return
+	var event: EventData = EventCatalog.by_id(IN_THE_RED_EVENT)
+	if event == null:
+		return
+	red_notice_week = week
+	_start_event(event)
 
 
 func _maybe_trigger_event(days_passed: int) -> void:
@@ -474,7 +534,7 @@ func _start_event(event: EventData) -> ActiveEvent:
 			EventOutcome.Special.GRUDGE_MATCH:
 				if active.dog != null and active.dog.breed != null:
 					active.other_dog = _random_dog(
-						active.dog.breed.weight_class, _dog_names_in_use(), rival_level() + GRUDGE_LEVEL_BONUS
+						active.dog.breed.weight_class, _dog_names_in_use(), active.dog.level + GRUDGE_LEVEL_BONUS
 					)
 	pending_event = active
 	_resume_after_event = not paused
@@ -484,6 +544,10 @@ func _start_event(event: EventData) -> ActiveEvent:
 
 
 func _apply_outcome(active: ActiveEvent, outcome: EventOutcome) -> void:
+	if outcome.special == EventOutcome.Special.BAILOUT:
+		money = maxi(money, 0)
+		bailout_week = week
+		purse_share = minf(purse_share, outcome.special_amount)
 	money += outcome.money
 	var dog: DogData = active.dog
 	if dog != null:
@@ -523,6 +587,7 @@ func _apply_outcome(active: ActiveEvent, outcome: EventOutcome) -> void:
 func _reset_week_effects() -> void:
 	events_this_week = 0
 	odds_boost = 1.0
+	purse_share = 1.0
 	benched_dogs.clear()
 	grudges.clear()
 	checked_this_week.clear()
@@ -637,6 +702,186 @@ func _after_care(dog: DogData, care: StringName) -> void:
 	dogs_changed.emit()
 
 
+# --- Saving ---
+# One save, written by itself: at the end of every day, when a week starts, after an
+# event, after buying or selling, when the kennel screen is left and when the window
+# closes. Fight night is not saved part-way: closing the game during the card brings
+# the run back at the start of that night.
+
+
+func has_save() -> bool:
+	return _read_save() != null
+
+
+## One line about the saved run for the main menu, or "" when there is none.
+func save_summary() -> String:
+	var save: SaveGame = _read_save()
+	if save == null:
+		return ""
+	var save_year: int = START_YEAR + floori((save.week - 1) / float(WEEKS_PER_YEAR))
+	var dog_count: int = save.owned_dogs.size()
+	return "%d  Week %d  Day %d\n%s$%d   %d %s" % [
+		save_year, save.week, save.day, "-" if save.money < 0 else "", absi(save.money),
+		dog_count, "dog" if dog_count == 1 else "dogs",
+	]
+
+
+## False in the middle of an event or a fight card: those are not saved part-way.
+func can_save() -> bool:
+	return pending_event == null and not (clock.fight_card_pending and _fight_card_announced)
+
+
+func autosave() -> void:
+	if autosave_enabled:
+		save_game()
+
+
+## Writes the run to `save_path`. Returns false if this is not a moment that can be
+## saved or the file could not be written.
+func save_game() -> bool:
+	if not can_save():
+		return false
+	var save: SaveGame = SaveGame.new()
+	save.week = clock.week
+	save.day = clock.day
+	save.day_elapsed = clock.elapsed()
+	save.speed = clock.speed
+	save.fight_night = clock.fight_card_pending
+	save.money = money
+	save.owned_dogs.assign(owned_dogs)
+	save.market_stock.assign(market_stock)
+	save.events_this_week = events_this_week
+	save.recent_event_ids.assign(recent_event_ids)
+	save.odds_boost = odds_boost
+	save.purse_share = purse_share
+	save.debt_due = debt_due
+	save.benched = _positions(benched_dogs)
+	for grudge: ActiveEvent in grudges:
+		var position: int = owned_dogs.find(grudge.dog)
+		if position < 0 or grudge.other_dog == null:
+			continue
+		save.grudge_dogs.append(position)
+		save.grudge_opponents.append(grudge.other_dog)
+		save.grudge_rivals.append(grudge.rival)
+	save.petted = _positions(petted_today)
+	save.treated = _positions(treated_today)
+	save.checked = _positions(checked_this_week)
+	save.trained = _positions(trained_this_week)
+	save.feast_served = feast_served
+	save.red_notice_week = red_notice_week
+	save.bailout_week = bailout_week
+	save.rng_seed = rng.seed
+	save.rng_state = rng.state
+	# Written beside the save first, so a crash half-way never ruins the old one.
+	var draft_path: String = save_path.get_basename() + ".new.tres"
+	if ResourceSaver.save(save, draft_path) != OK:
+		push_warning("Could not write the save to %s" % draft_path)
+		return false
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(save_path)
+	if DirAccess.rename_absolute(draft_path, save_path) != OK:
+		push_warning("Could not move the save to %s" % save_path)
+		return false
+	game_saved.emit()
+	return true
+
+
+## Carries on from the save: the kennel as it was left, paused. Returns false (and
+## changes nothing) when there is no save that can be used.
+func load_game() -> bool:
+	var save: SaveGame = _read_save()
+	if save == null:
+		return false
+	rng.seed = save.rng_seed
+	rng.state = save.rng_state
+	clock.restore(save.week, save.day, save.day_elapsed, save.speed, save.fight_night)
+	clock.paused = true
+	# On a saved fight night the card is drawn up again on the next tick.
+	_fight_card_announced = false
+	_resume_after_event = false
+	bouts.clear()
+	current_bout = null
+	pending_event = null
+	owned_dogs = _loaded_dogs(save.owned_dogs)
+	market_stock = _loaded_dogs(save.market_stock)
+	events_this_week = save.events_this_week
+	recent_event_ids.assign(save.recent_event_ids)
+	odds_boost = save.odds_boost
+	purse_share = save.purse_share
+	debt_due = save.debt_due
+	benched_dogs = _dogs_at(save.benched)
+	grudges.clear()
+	var rivals_dogs: Array[DogData] = _loaded_dogs(save.grudge_opponents)
+	for i: int in save.grudge_dogs.size():
+		var position: int = save.grudge_dogs[i]
+		if position < 0 or position >= owned_dogs.size():
+			continue
+		var grudge: ActiveEvent = ActiveEvent.new()
+		grudge.dog = owned_dogs[position]
+		grudge.other_dog = rivals_dogs[i]
+		grudge.rival = save.grudge_rivals[i]
+		grudges.append(grudge)
+	petted_today = _dogs_at(save.petted)
+	treated_today = _dogs_at(save.treated)
+	checked_this_week = _dogs_at(save.checked)
+	trained_this_week = _dogs_at(save.trained)
+	feast_served = save.feast_served
+	red_notice_week = save.red_notice_week
+	bailout_week = save.bailout_week
+	money = save.money
+	dogs_changed.emit()
+	market_changed.emit()
+	date_changed.emit(week, day)
+	speed_changed.emit(speed)
+	paused_changed.emit(paused)
+	return true
+
+
+func delete_save() -> void:
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(save_path)
+
+
+func _read_save() -> SaveGame:
+	if not FileAccess.file_exists(save_path):
+		return null
+	var save: SaveGame = ResourceLoader.load(save_path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	if save == null or not save.is_valid():
+		return null
+	return save
+
+
+## Fresh copies of saved dogs, so play never touches the loaded file's own objects.
+func _loaded_dogs(saved: Array[DogData]) -> Array[DogData]:
+	var dogs: Array[DogData] = []
+	for saved_dog: DogData in saved:
+		var dog: DogData = saved_dog.duplicate() as DogData
+		dog.injuries = saved_dog.injuries.duplicate()
+		# The same breed object the rest of the game uses.
+		var breed: BreedData = BreedCatalog.by_id(saved_dog.breed.id)
+		if breed != null:
+			dog.breed = breed
+		dogs.append(dog)
+	return dogs
+
+
+func _positions(dogs: Array[DogData]) -> Array[int]:
+	var positions: Array[int] = []
+	for dog: DogData in dogs:
+		var position: int = owned_dogs.find(dog)
+		if position >= 0:
+			positions.append(position)
+	return positions
+
+
+func _dogs_at(positions: Array[int]) -> Array[DogData]:
+	var dogs: Array[DogData] = []
+	for position: int in positions:
+		if position >= 0 and position < owned_dogs.size():
+			dogs.append(owned_dogs[position])
+	return dogs
+
+
 # --- Internals ---
 
 
@@ -677,20 +922,30 @@ func _build_fight_card() -> void:
 			regular_bouts += 1
 			var bout: Bout = Bout.new()
 			bout.weight_class = weight_class
-			bout.opponent = _random_dog(weight_class, taken, rival_level())
+			# Each bout is made for one of your dogs, best first, and matched to it.
+			var made_for: int = Matchmaker.dog_level_for_slot(_levels_in_class(weight_class), extra_round)
+			var level: int = Matchmaker.rival_level(made_for, week, rng)
+			bout.opponent = _random_dog(weight_class, taken, level, Matchmaker.rival_scale(week))
 			bout.opponent_kennel = NamePool.kennel_name(rng)
 			taken.append(bout.opponent.name)
 			bouts.append(bout)
 
 
-func rival_level() -> int:
-	return 1 + floori((week - 1) / float(WEEKS_PER_RIVAL_LEVEL))
+func _levels_in_class(weight_class: BreedData.WeightClass) -> Array[int]:
+	var levels: Array[int] = []
+	for dog: DogData in owned_dogs:
+		if dog.breed != null and dog.breed.weight_class == weight_class:
+			levels.append(dog.level)
+	return levels
 
 
-func _random_dog(weight_class: BreedData.WeightClass, taken: Array[String], level: int = 1) -> DogData:
+func _random_dog(
+	weight_class: BreedData.WeightClass, taken: Array[String], level: int = 1, scale: float = 1.0
+) -> DogData:
 	var breeds: Array[BreedData] = BreedCatalog.in_class(weight_class)
 	var breed: BreedData = breeds[rng.randi_range(0, breeds.size() - 1)]
 	var dog: DogData = DogFactory.create(breed, NamePool.dog_name(rng, taken), rng)
+	Matchmaker.apply_scale(dog, scale)
 	if level > 1:
 		DogProgress.add_xp(dog, (level - 1) * DogProgress.XP_PER_LEVEL)
 		dog.wins = rng.randi_range(level - 1, level * 2)

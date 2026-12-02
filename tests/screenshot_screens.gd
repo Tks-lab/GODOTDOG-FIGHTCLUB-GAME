@@ -20,6 +20,9 @@ func _run() -> void:
 	_game = root.get_node("GameState")
 	AudioServer.set_bus_mute(0, true)
 
+	# Its own save file, so screenshots never touch the player's run.
+	_game.set("save_path", "user://screenshot_savegame.tres")
+	_game.call("delete_save")
 	await _open("res://scenes/main_menu.tscn", "main_menu")
 	await _open("res://scenes/breed_guide.tscn", "breed_guide")
 	await _open("res://scenes/credits.tscn", "credits")
@@ -61,6 +64,21 @@ func _run() -> void:
 	await _shoot("event_bookie")
 	_popup_press("Choice1")
 	_popup_press("ContinueButton")
+	_game.set("money", -180)
+	_game.call("trigger_event", &"in_the_red")
+	await _settle(6)
+	await _shoot("event_in_the_red")
+	_popup_press("Choice1")
+	await _settle(6)
+	await _shoot("event_in_the_red_result")
+	_popup_press("ContinueButton")
+	_game.set("money", 640)
+	_game.call("save_game")
+	await _open("res://scenes/main_menu.tscn", "main_menu_continue")
+	(current_scene.get_node("%NewGameButton") as Button).pressed.emit()
+	await _settle(6)
+	await _shoot("main_menu_start_over")
+	_game.call("delete_save")
 	await _open("res://scenes/market.tscn", "market")
 
 	# Jump to fight night.

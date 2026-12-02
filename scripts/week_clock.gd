@@ -56,6 +56,22 @@ func day_fraction() -> float:
 	return clampf(_elapsed / SECONDS_PER_DAY, 0.0, 1.0)
 
 
+## Seconds into the current day, for saving.
+func elapsed() -> float:
+	return _elapsed
+
+
+## Puts the clock back to a saved moment.
+func restore(saved_week: int, saved_day: int, saved_elapsed: float, saved_speed: int, fight_night: bool) -> void:
+	week = maxi(saved_week, 1)
+	day = clampi(saved_day, 1, DAYS_PER_WEEK)
+	speed = saved_speed
+	fight_card_pending = fight_night
+	if fight_night:
+		day = DAYS_PER_WEEK
+	_elapsed = 0.0 if fight_night else clampf(saved_elapsed, 0.0, SECONDS_PER_DAY)
+
+
 func reset() -> void:
 	week = 1
 	day = 1

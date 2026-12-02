@@ -188,7 +188,32 @@ func test_dogs_recover_condition_each_day() -> void:
 	assert_eq(dog.health, 50 + GameState.DAILY_RECOVERY * 2)
 
 
-func test_rivals_get_tougher_over_time() -> void:
-	assert_eq(GameState.rival_level(), 1)
-	GameState.clock.week = 7
-	assert_eq(GameState.rival_level(), 3)
+func test_the_first_cards_are_against_rookies() -> void:
+	_reach_fight_night()
+	assert_gt(GameState.bouts.size(), 0)
+	for bout: Bout in GameState.bouts:
+		assert_eq(bout.opponent.level, 1, "week 1 rivals are level 1")
+
+
+func test_rivals_are_matched_to_your_dogs_not_the_calendar() -> void:
+	# A long-running kennel whose dogs never levelled still gets level 1-2 rivals...
+	GameState.clock.week = 30
+	_reach_fight_night()
+	for bout: Bout in GameState.bouts:
+		assert_lte(bout.opponent.level, 2, "rivals stay near a level 1 dog")
+	GameState.finish_fight_card()
+	# ...and a kennel of level 6 dogs gets rivals around level 6.
+	for dog: DogData in GameState.owned_dogs:
+		DogProgress.add_xp(dog, 5 * DogProgress.XP_PER_LEVEL)
+	_reach_fight_night()
+	for bout: Bout in GameState.bouts:
+		assert_between(bout.opponent.level, 5, 7, "rivals are within a level of your dogs")
+
+
+func test_a_tougher_rival_means_a_bigger_purse() -> void:
+	GameState.clock.week = 10
+	for dog: DogData in GameState.owned_dogs:
+		DogProgress.add_xp(dog, 5 * DogProgress.XP_PER_LEVEL)
+	_reach_fight_night()
+	var bout: Bout = GameState.bouts[0]
+	assert_gt(GameState.listed_purse(bout), FightRewards.PURSE_WIN[bout.weight_class])

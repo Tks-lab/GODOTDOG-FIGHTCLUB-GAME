@@ -67,7 +67,7 @@ The formula numbers above are only the starting point. Real balance comes from t
 2. A breed that wins more than half its fights has its HP and Damage scaled down a little; one that wins less has them scaled up. Stamina and Speed are never touched, so each breed keeps its character.
 3. Repeat until every breed wins close to half its fights.
 
-The first run showed how wrong a paper rating can be: before tuning, win rates inside a class ran from 2% (American Akita) to 88% (Great Dane). After tuning every breed sits between 46% and 54%. The numbers were tuned again when fights became real-time (movement and stamina matter more now); every breed is between 47% and 54%.
+The first run showed how wrong a paper rating can be: before tuning, win rates inside a class ran from 2% (American Akita) to 88% (Great Dane). After tuning every breed sits between 46% and 54%. The numbers were tuned again when fights became real-time (movement and stamina matter more now), and once more when the dogs started to move around the whole pit and circle each other; every breed is between 46% and 53%.
 
 Re-run the tool whenever the fight rules or a breed change:
 
@@ -83,21 +83,21 @@ godot --headless --path . -s tools/fight_stats.gd                 # knockout sha
 
 | Breed | Class | Style | HP | DMG | STA | SPD |
 |---|---|---|---|---|---|---|
-| Siberian Husky | Middleweight | Speedster | 72 | 37 | 90 | 81 |
+| Siberian Husky | Middleweight | Speedster | 73 | 37 | 90 | 81 |
 | Belgian Malinois | Middleweight | Biter | 72 | 43 | 87 | 83 |
-| Labrador Retriever | Middleweight | Tank | 84 | 45 | 79 | 70 |
-| German Shepherd | Middleweight | Biter | 75 | 49 | 75 | 83 |
-| American Bully | Middleweight | Tank | 96 | 66 | 58 | 58 |
+| Labrador Retriever | Middleweight | Tank | 83 | 45 | 79 | 70 |
+| German Shepherd | Middleweight | Biter | 73 | 49 | 75 | 83 |
+| American Bully | Middleweight | Tank | 97 | 65 | 58 | 58 |
 | Alaskan Malamute | Heavyweight | Tank | 100 | 51 | 91 | 73 |
-| Doberman | Heavyweight | Speedster | 88 | 56 | 77 | 90 |
+| Doberman | Heavyweight | Speedster | 89 | 56 | 77 | 90 |
 | Dogo Argentino | Heavyweight | Biter | 100 | 70 | 78 | 72 |
 | Cane Corso | Heavyweight | Biter | 102 | 71 | 66 | 81 |
-| Rottweiler | Heavyweight | Tank | 106 | 73 | 66 | 72 |
-| American Akita | Super Heavyweight | Biter | 131 | 81 | 69 | 66 |
+| Rottweiler | Heavyweight | Tank | 105 | 72 | 66 | 72 |
+| American Akita | Super Heavyweight | Biter | 129 | 80 | 69 | 66 |
 | Bullmastiff | Super Heavyweight | Tank | 129 | 86 | 57 | 66 |
-| Kangal | Super Heavyweight | Biter | 104 | 68 | 74 | 86 |
+| Kangal | Super Heavyweight | Biter | 106 | 69 | 74 | 86 |
 | Great Dane | Super Heavyweight | Speedster | 122 | 75 | 53 | 79 |
-| Caucasian Shepherd | Super Heavyweight | Tank | 139 | 89 | 53 | 62 |
+| Caucasian Shepherd | Super Heavyweight | Tank | 141 | 90 | 53 | 62 |
 
 ## What the stats and styles do in a fight
 
@@ -111,7 +111,7 @@ godot --headless --path . -s tools/fight_stats.gd                 # knockout sha
 - **Temper**: hot-headed dogs land more big hits but miss more.
 - **Loyalty**: a loyal dog may get up once from a knockout blow, and does what you shout from the corner sooner.
 
-Fights run in real time, with no rounds: the dogs move, bite, dodge and block until one is knocked out or the bell goes at 60 seconds, when the judges pick the dog with more of its HP left. A fight lasts about 30 seconds on average (40 for the super heavyweights) and nearly all end in a knockout. From the corner you can shout Press, Steady or Cover up at your dog.
+Fights run in real time, with no rounds: the dogs move around a round pit (across it and up and down it), circle each other, bite, dodge and block until one is knocked out or the bell goes at 60 seconds, when the judges pick the dog with more of its HP left. A fight lasts about 30 seconds on average (40 for the super heavyweights) and nearly all end in a knockout. From the corner you can shout Press, Steady or Cover up at your dog.
 
 ## Sprites
 

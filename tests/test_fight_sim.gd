@@ -109,29 +109,73 @@ func test_event_log_tracks_hp_and_time() -> void:
 		clock = event.time
 
 
-func test_fighters_stay_on_the_floor_and_never_swap_sides() -> void:
+func test_fighters_stay_on_the_floor_and_keep_a_nose_apart() -> void:
 	for n: int in 20:
 		var sim: FightSim = FightSim.start(_make_dog(90, 70, 60, 80), _make_dog(110, 60, 60, 50), _rng)
 		while not sim.finished:
 			sim.advance(FightSim.TICK)
-			assert_gte(sim.x[0], 0.0)
-			assert_lte(sim.x[1], FightSim.FLOOR_WIDTH)
-			assert_gte(sim.x[1] - sim.x[0], FightSim.MIN_GAP - 0.01, "the dogs keep a nose apart")
-			if sim.x[0] < 0.0 or sim.x[1] > FightSim.FLOOR_WIDTH or sim.x[1] - sim.x[0] < FightSim.MIN_GAP - 0.01:
+			var on_the_floor: bool = true
+			for i: int in 2:
+				on_the_floor = on_the_floor and FightSim.on_floor(sim.pos[i]).distance_to(sim.pos[i]) < 0.01
+			if not on_the_floor or sim.gap() < FightSim.MIN_GAP - 0.5:
+				assert_true(on_the_floor, "both dogs stay inside the pit")
+				assert_gte(sim.gap(), FightSim.MIN_GAP - 0.5, "the dogs keep a nose apart")
 				return
+	pass_test("on the floor and apart for 20 fights")
+
+
+func test_the_floor_is_a_round_pit() -> void:
+	var middle: Vector2 = Vector2(FightSim.FLOOR_WIDTH * 0.5, 0.0)
+	assert_eq(FightSim.on_floor(middle), middle, "the middle is on the floor")
+	assert_eq(FightSim.on_floor(Vector2(-30.0, 0.0)), Vector2(0.0, 0.0), "the ends are walls")
+	var deep: Vector2 = FightSim.on_floor(middle + Vector2(0.0, 80.0))
+	assert_almost_eq(deep.y, FightSim.FLOOR_DEPTH, 0.01, "so is the near side")
+	var corner: Vector2 = FightSim.on_floor(Vector2(FightSim.FLOOR_WIDTH, FightSim.FLOOR_DEPTH))
+	assert_lt(corner.x, FightSim.FLOOR_WIDTH, "a round pit has no corners")
+	assert_lt(corner.y, FightSim.FLOOR_DEPTH)
 
 
 func test_dogs_move_and_tire_during_a_fight() -> void:
 	var sim: FightSim = FightSim.start(_make_dog(140, 40, 40, 60), _make_dog(140, 40, 40, 60), _rng)
-	var start_gap: float = sim.x[1] - sim.x[0]
-	var closest: float = start_gap
+	var closest: float = sim.gap()
 	var lowest_energy: float = FightSim.ENERGY_MAX
 	while not sim.finished:
 		sim.advance(FightSim.TICK)
-		closest = minf(closest, sim.x[1] - sim.x[0])
+		closest = minf(closest, sim.gap())
 		lowest_energy = minf(lowest_energy, minf(sim.energy[0], sim.energy[1]))
 	assert_lt(closest, FightSim.REACH, "the dogs close in to bite")
 	assert_lt(lowest_energy, 50.0, "a long fight wears the dogs out")
+
+
+func test_dogs_use_the_whole_pit_not_one_line() -> void:
+	var deepest: float = 0.0
+	var diagonal_steps: int = 0
+	for n: int in 5:
+		var sim: FightSim = FightSim.start(_make_dog(140, 40, 60, 60), _make_dog(140, 40, 60, 60), _rng)
+		while not sim.finished:
+			sim.advance(FightSim.TICK)
+			for i: int in 2:
+				deepest = maxf(deepest, absf(sim.pos[i].y))
+				var step: Vector2 = sim.pos[i] - sim.prev_pos[i]
+				if absf(step.x) > 0.2 and absf(step.y) > 0.2:
+					diagonal_steps += 1
+	assert_gt(deepest, 8.0, "they move up and down the pit")
+	assert_gt(diagonal_steps, 50, "and across it at an angle")
+
+
+func test_dogs_always_face_each_other() -> void:
+	for n: int in 10:
+		var sim: FightSim = FightSim.start(_make_dog(120, 50, 60, 70), _make_dog(120, 50, 60, 50), _rng)
+		while not sim.finished:
+			sim.advance(FightSim.TICK)
+			var across: float = sim.pos[1].x - sim.pos[0].x
+			if is_equal_approx(sim.facing[0], sim.facing[1]):
+				fail_test("both dogs look the same way")
+				return
+			if absf(across) > FightSim.TURN_GAP + 1.0 and signf(across) != sim.facing[0]:
+				fail_test("a dog has its back to the other one")
+				return
+	pass_test("face to face for 10 fights")
 
 
 func test_the_bell_ends_a_fight_nobody_can_finish() -> void:
@@ -249,7 +293,15 @@ func test_purse_grows_with_class_and_hype() -> void:
 	assert_eq(middle, 150)
 	assert_gt(heavy, middle)
 	assert_eq(FightRewards.purse(BreedData.WeightClass.MIDDLEWEIGHT, true, 100.0), 225, "full hype adds half again")
-	assert_eq(FightRewards.purse(BreedData.WeightClass.MIDDLEWEIGHT, false, 100.0), 38, "the loser gets a quarter, no hype bonus")
+	assert_eq(FightRewards.purse(BreedData.WeightClass.MIDDLEWEIGHT, false, 100.0), 53, "the loser gets a share, no hype bonus")
+
+
+func test_tougher_rivals_draw_bigger_purses() -> void:
+	var rookie: int = FightRewards.purse(BreedData.WeightClass.MIDDLEWEIGHT, true, 0.0, 1)
+	var veteran: int = FightRewards.purse(BreedData.WeightClass.MIDDLEWEIGHT, true, 0.0, 6)
+	assert_eq(rookie, 150)
+	assert_eq(veteran, 210, "8% more for each level above 1")
+	assert_gt(FightRewards.purse(BreedData.WeightClass.MIDDLEWEIGHT, false, 0.0, 6), FightRewards.purse(BreedData.WeightClass.MIDDLEWEIGHT, false, 0.0, 1))
 
 
 func test_odds_reward_backing_the_underdog() -> void:

@@ -19,7 +19,7 @@ class Context:
 
 
 static func is_eligible(event: EventData, context: Context) -> bool:
-	if event.choices.is_empty():
+	if event.choices.is_empty() or event.scripted:
 		return false
 	if context.week < event.min_week:
 		return false

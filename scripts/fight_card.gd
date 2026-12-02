@@ -134,7 +134,7 @@ func _on_bout_selected(index: int) -> void:
 	_right_sub.text = "Lv %d  %s\n%s  %s" % [foe.level, foe.breed_name(), foe.record_text(), _bout.opponent_kennel]
 	_purse_label.text = "%s  PURSE $%d%s" % [
 		BreedData.WEIGHT_CLASS_NAMES[_bout.weight_class].to_upper(),
-		roundi(FightRewards.PURSE_WIN[_bout.weight_class] * _bout.purse_multiplier),
+		GameState.listed_purse(_bout),
 		"  GRUDGE" if _bout.grudge else "",
 	]
 	_dog_list.clear()

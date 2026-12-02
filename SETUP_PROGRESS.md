@@ -76,5 +76,8 @@ Resume rule: read this file first, continue at the first unchecked item, tick it
 - [x] Live kennel yard: dogs wander, staff (vet, coach, cook) stand at their stations, click to pet, treat, check up, drill and feed (`KennelCare`, `StaffData`, `YardActor`, `StaffPopup`)
 - [x] Real-time fights: `FightSim` is a fixed-tick live sim (movement, wind-ups, dodges, blocks, knockdowns, 60-second bell); the arena runs it live with a walk-in through the gates, overhead health bars and corner shouts (Press / Steady / Cover up); `GameState.start_bout` / `finish_bout`; breeds rebalanced
 - [x] Decline buttons (the fight-night invitation in the kennel, single bouts on the card) and a Pause toggle in the arena
-- [ ] Save/load and autosave (will need to keep the daily and weekly care lists in `GameState`)
+- [x] 2D fights: dogs move across and up and down the round pit, circle each other, bite from angles and can swap sides (`FightSim.pos`, `facing`, `bearing`); the arena draws them by depth; breeds rebalanced
+- [x] Save and autosave: `SaveGame` resource in `user://savegame.tres`, Continue on the main menu, New Game asks before replacing a save, the kennel's Menu button keeps the run
+- [x] Debt no longer blocks the game: event choices that cost nothing stay open with no money, and the scripted `in_the_red` event offers a bailout from the house, a sale, or carrying on
+- [x] Longer runs and even early fights: rivals matched to your dogs' levels (`Matchmaker`), rookie rivals in the first weeks, purses that grow with the rival's level, cheaper food and coaching, a bigger loser's share, faster recovery; measured with `tools/economy_stats.gd`
 - [ ] Kennel upgrades, breeding, hiring and levelling staff, Annual Championship

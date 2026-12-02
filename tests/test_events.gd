@@ -146,6 +146,21 @@ func test_a_choice_you_cannot_afford_is_blocked() -> void:
 	assert_true(GameState.can_choose(active, 1), "waiting is free")
 
 
+func test_a_kennel_in_debt_can_always_answer_an_event() -> void:
+	for event: EventData in EventCatalog.all():
+		GameState.new_game(2040)
+		GameState.clock.week = 5
+		GameState.money = -500
+		var active: ActiveEvent = GameState.trigger_event(event.id)
+		assert_not_null(active, "%s starts" % event.id)
+		var open_choices: int = 0
+		for index: int in event.choices.size():
+			if GameState.can_choose(active, index):
+				open_choices += 1
+		assert_gt(open_choices, 0, "%s: at least one choice is open with no money" % event.id)
+		GameState.close_event()
+
+
 func test_bookie_tip_raises_this_weeks_odds() -> void:
 	var active: ActiveEvent = GameState.trigger_event(&"bookie_tip")
 	GameState.choose_event_option(_choice_with(active, EventOutcome.Special.ODDS_BOOST))
@@ -214,8 +229,9 @@ func test_accepting_a_challenge_adds_a_grudge_match() -> void:
 	assert_eq(GameState.eligible_dogs(grudge), [dog] as Array[DogData], "only the challenged dog can take it")
 	GameState.enter_bout(grudge, dog, 0)
 	GameState.resolve_bout(grudge)
-	var normal: int = FightRewards.purse(grudge.weight_class, grudge.player_won(), grudge.result.hype)
+	var normal: int = FightRewards.purse(grudge.weight_class, grudge.player_won(), grudge.result.hype, grudge.opponent.level)
 	assert_eq(grudge.purse_won, normal * 2, "double purse")
+	assert_eq(grudge.opponent.level, dog.level + GameState.GRUDGE_LEVEL_BONUS, "the challenger is a notch above your dog")
 
 
 func test_selling_to_a_rival_pays_over_the_odds() -> void:
@@ -277,6 +293,8 @@ func test_steak_night_helps_every_dog() -> void:
 
 func test_events_turn_up_during_normal_weeks() -> void:
 	GameState.events_enabled = true
+	# Flush, so the house has no reason to come round about debts.
+	GameState.money = 100000
 	GameState.paused = false
 	var seen: int = 0
 	for week: int in 12:
@@ -290,3 +308,115 @@ func test_events_turn_up_during_normal_weeks() -> void:
 				GameState.close_event()
 		GameState.finish_fight_card()
 	assert_between(seen, 6, 24, "12 weeks bring a steady trickle of events")
+
+
+# --- In the red ---
+
+
+## Lets a day go by with only the debt event able to start.
+func _a_day_in_debt(debt: int) -> void:
+	GameState.events_enabled = true
+	GameState.events_this_week = EventPicker.MAX_PER_WEEK
+	GameState.money = -debt
+	GameState.paused = false
+	GameState.advance_time(DAY)
+	GameState.money = -debt
+
+
+func test_the_debt_event_is_never_drawn_at_random() -> void:
+	var event: EventData = EventCatalog.by_id(GameState.IN_THE_RED_EVENT)
+	assert_not_null(event)
+	assert_true(event.scripted)
+	assert_false(EventPicker.is_eligible(event, _context(3, -500)))
+
+
+func test_the_house_comes_round_when_the_kennel_is_in_debt() -> void:
+	_a_day_in_debt(200)
+	assert_not_null(GameState.pending_event, "a day in the red brings the house round")
+	assert_eq(GameState.pending_event.event.id, GameState.IN_THE_RED_EVENT)
+	assert_true(GameState.paused)
+	assert_not_null(GameState.pending_event.dog, "it names a dog it would buy")
+
+
+func test_no_visit_while_there_is_money_in_the_box() -> void:
+	GameState.events_enabled = true
+	GameState.events_this_week = EventPicker.MAX_PER_WEEK
+	GameState.paused = false
+	GameState.advance_time(DAY * 3.0)
+	assert_null(GameState.pending_event)
+
+
+func test_fighting_for_the_house_clears_the_debt_for_half_the_purses() -> void:
+	_a_day_in_debt(200)
+	var active: ActiveEvent = GameState.pending_event
+	var index: int = _choice_with(active, EventOutcome.Special.BAILOUT)
+	assert_true(GameState.can_choose(active, index))
+	var outcome: EventOutcome = GameState.choose_event_option(index)
+	assert_eq(GameState.money, outcome.money, "the debt is gone and there is cash for food")
+	assert_gt(GameState.money, 0)
+	assert_eq(GameState.purse_share, 0.5)
+	assert_eq(GameState.bailout_week, GameState.week)
+	assert_string_contains(active.summary(outcome), "Debt cleared")
+	GameState.close_event()
+	GameState.events_enabled = false
+	GameState.advance_time(DAY * 6.0)
+	var bout: Bout = GameState.bouts[0]
+	var full: int = roundi(FightRewards.listed_purse(bout.weight_class, bout.opponent.level))
+	assert_eq(GameState.listed_purse(bout), roundi(full * 0.5), "the card shows the smaller purse")
+	GameState.enter_bout(bout, GameState.eligible_dogs(bout)[0], 0)
+	GameState.resolve_bout(bout)
+	var normal: int = FightRewards.purse(bout.weight_class, bout.player_won(), bout.result.hype, bout.opponent.level)
+	assert_eq(bout.purse_won, roundi(normal * 0.5), "the house keeps half")
+	GameState.finish_fight_card()
+	assert_eq(GameState.purse_share, 1.0, "next week the purses are yours again")
+
+
+func test_the_house_only_pays_a_debt_off_now_and_then() -> void:
+	_a_day_in_debt(200)
+	GameState.choose_event_option(_choice_with(GameState.pending_event, EventOutcome.Special.BAILOUT))
+	GameState.close_event()
+	GameState.events_enabled = false
+	GameState.paused = false
+	GameState.advance_time(DAY * 6.0)
+	GameState.finish_fight_card()
+	GameState.money = -300
+	assert_false(GameState.can_be_bailed_out(), "not two weeks running")
+	var active: ActiveEvent = GameState.trigger_event(GameState.IN_THE_RED_EVENT)
+	assert_false(GameState.can_choose(active, _choice_with(active, EventOutcome.Special.BAILOUT)))
+	assert_true(GameState.can_choose(active, _choice_with(active, EventOutcome.Special.SELL_DOG)), "selling is still open")
+	assert_true(GameState.can_choose(active, active.event.choices.size() - 1), "and so is toughing it out")
+	GameState.choose_event_option(active.event.choices.size() - 1)
+	GameState.close_event()
+	GameState.clock.week = GameState.bailout_week + GameState.BAILOUT_GAP_WEEKS
+	assert_true(GameState.can_be_bailed_out(), "after a few weeks the offer is back")
+
+
+func test_the_house_comes_round_once_a_week_at_most() -> void:
+	_a_day_in_debt(200)
+	GameState.choose_event_option(GameState.pending_event.event.choices.size() - 1)
+	GameState.close_event()
+	assert_lt(GameState.money, 0, "toughing it out changes nothing")
+	GameState.events_this_week = EventPicker.MAX_PER_WEEK
+	GameState.paused = false
+	GameState.advance_time(DAY * 2.0)
+	assert_null(GameState.pending_event, "no second visit this week")
+
+
+func test_selling_a_dog_to_get_out_of_debt() -> void:
+	_a_day_in_debt(200)
+	var active: ActiveEvent = GameState.pending_event
+	var dog: DogData = active.dog
+	assert_eq(active.amount, roundi(dog.value * 0.8))
+	GameState.choose_event_option(_choice_with(active, EventOutcome.Special.SELL_DOG))
+	assert_eq(GameState.money, -200 + active.amount)
+	assert_false(dog in GameState.owned_dogs)
+	GameState.close_event()
+
+
+func test_the_last_dog_is_never_sold_for_debt() -> void:
+	while GameState.owned_dogs.size() > 1:
+		GameState.owned_dogs.pop_back()
+	_a_day_in_debt(200)
+	var active: ActiveEvent = GameState.pending_event
+	assert_false(GameState.can_choose(active, _choice_with(active, EventOutcome.Special.SELL_DOG)))
+	assert_true(GameState.can_choose(active, _choice_with(active, EventOutcome.Special.BAILOUT)), "but the house still helps")

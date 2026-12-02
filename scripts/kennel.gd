@@ -272,4 +272,5 @@ func _on_breeds_pressed() -> void:
 
 func _go_to(scene: String) -> void:
 	GameState.paused = true
+	GameState.autosave()
 	get_tree().change_scene_to_file(scene)

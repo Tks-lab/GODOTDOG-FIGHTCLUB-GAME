@@ -17,6 +17,10 @@ enum Special {
 	ADD_STRAY,
 	## `special_amount` dollars are owed after fight night.
 	DEBT,
+	## The house pays off the kennel's debt (money is raised to zero before `money`
+	## is added). In return it keeps part of this week's purses: `special_amount`
+	## is the share the kennel still gets.
+	BAILOUT,
 }
 
 @export_multiline var text: String = ""

@@ -25,6 +25,9 @@ const CATEGORY_NAMES: Dictionary[Category, String] = {
 ## Only when the player has this much money or less. -1 = no limit.
 @export var max_money: int = -1
 
+## Never picked at random: the game starts it itself (see GameState).
+@export var scripted: bool = false
+
 @export_group("Who it involves")
 ## Picks one of the player's dogs for {dog}.
 @export var needs_dog: bool = false

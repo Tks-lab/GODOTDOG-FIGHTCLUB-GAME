@@ -70,4 +70,6 @@ func summary(outcome: EventOutcome) -> String:
 			parts.append("%s joins the kennel" % (other_dog.name if other_dog != null else "A stray"))
 		EventOutcome.Special.DEBT:
 			parts.append("Owe $%d after fight night" % roundi(outcome.special_amount))
+		EventOutcome.Special.BAILOUT:
+			parts.append("Debt cleared   The house keeps %d%% of this week's purses" % roundi((1.0 - outcome.special_amount) * 100.0))
 	return "   ".join(parts)

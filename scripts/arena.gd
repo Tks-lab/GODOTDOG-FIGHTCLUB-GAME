@@ -8,10 +8,13 @@ extends Control
 enum Phase { ENTRANCE, FACE_OFF, FIGHT, OUTRO, DONE }
 
 const FIGHT_CARD_SCENE: String = "res://scenes/fight_card.tscn"
-## Screen x of the left end of FightSim's floor, and the line the paws stand on.
+## Where FightSim's floor sits on screen: its left end, on the line through the middle
+## of the pit. A dog's paws are at FLOOR_ORIGIN + its sim position.
 ## Keep in step with the pit in tools/generate_arena_art.gd.
-const FLOOR_LEFT: float = 100.0
-const FEET_Y: float = 290.0
+const FLOOR_ORIGIN: Vector2 = Vector2(100.0, 267.0)
+## Draw order inside the world: the dog nearer the front goes over the other one.
+const Z_FAR_DOG: int = 2
+const Z_NEAR_DOG: int = 3
 const SPRITE_SCALE: int = 2
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 ## Where the dogs wait outside the gates, off screen.
@@ -64,7 +67,7 @@ var _phase: Phase = Phase.ENTRANCE
 var _phase_time: float = 0.0
 var _speed_index: int = 0
 var _lift: float = 0.0
-var _feet_x: Array[float] = [ENTRANCE_X[0], ENTRANCE_X[1]]
+var _feet: Array[Vector2] = [Vector2(ENTRANCE_X[0], FLOOR_ORIGIN.y), Vector2(ENTRANCE_X[1], FLOOR_ORIGIN.y)]
 var _hop: Array[float] = [0.0, 0.0]
 var _walk_hold: Array[float] = [0.0, 0.0]
 var _shown_hp: Array[float] = [0.0, 0.0]
@@ -201,10 +204,10 @@ func _enter_phase(phase: Phase) -> void:
 func _walk_in(step: float) -> void:
 	var arrived: int = 0
 	for i: int in 2:
-		var mark: float = FLOOR_LEFT + _sim.x[i]
-		_feet_x[i] = move_toward(_feet_x[i], mark, ENTRANCE_PACE * step)
+		var mark: Vector2 = FLOOR_ORIGIN + _sim.pos[i]
+		_feet[i] = _feet[i].move_toward(mark, ENTRANCE_PACE * step)
 		_loop(_sprites[i], &"walk")
-		if is_equal_approx(_feet_x[i], mark):
+		if _feet[i].is_equal_approx(mark):
 			arrived += 1
 	if arrived < 2:
 		return
@@ -235,7 +238,7 @@ func _run_fight(step: float) -> void:
 		_was_cornered[i] = cornered
 	if _order_pending and _sim.obey_delay(0) <= 0.0 and _sim.stance[0] == _sim.orders[0]:
 		_order_pending = false
-		_float_text("!", Vector2(_feet_x[0], FEET_Y - HEAD_HEIGHT - 16.0), COLOR_GOLD, true)
+		_float_text("!", _feet[0] - Vector2(0.0, HEAD_HEIGHT + 16.0), COLOR_GOLD, true)
 
 
 ## Hands the outcome to the game. Nothing is won or lost before this.
@@ -246,7 +249,7 @@ func _apply_result() -> void:
 		GameState.finish_bout(_bout, _sim.result)
 		return
 	_bout.result = _sim.result
-	_bout.purse_won = FightRewards.purse(_bout.weight_class, _bout.player_won(), _sim.result.hype)
+	_bout.purse_won = FightRewards.purse(_bout.weight_class, _bout.player_won(), _sim.result.hype, _bout.opponent.level)
 	_bout.xp_gained = FightRewards.xp_for(_bout.player_won(), _sim.result.knockout)
 
 
@@ -256,11 +259,19 @@ func _apply_result() -> void:
 func _place_fighters() -> void:
 	for i: int in 2:
 		if _phase != Phase.ENTRANCE:
-			_feet_x[i] = FLOOR_LEFT + _sim.drawn_x(i)
-		var feet: Vector2 = Vector2(roundf(_feet_x[i]), FEET_Y)
+			_feet[i] = FLOOR_ORIGIN + _sim.drawn_pos(i)
+		var feet: Vector2 = _feet[i].round()
 		_sprites[i].position = feet - Vector2(0.0, _lift + _hop[i])
+		# The sheets face left; a dog looking right is flipped.
+		_sprites[i].flip_h = _sim.facing[i] > 0.0
 		_shadows[i].position = feet
 		_tags[i].position = feet + TAG_OFFSET
+	# Whoever stands nearer the front of the pit is drawn over the other.
+	var left_in_front: bool = _feet[0].y > _feet[1].y + 0.5
+	var right_in_front: bool = _feet[1].y > _feet[0].y + 0.5
+	if left_in_front or right_in_front:
+		_sprites[0].z_index = Z_NEAR_DOG if left_in_front else Z_FAR_DOG
+		_sprites[1].z_index = Z_NEAR_DOG if right_in_front else Z_FAR_DOG
 
 
 ## Picks the animation that matches what the sim says a dog is doing right now.
@@ -291,7 +302,7 @@ func _pose_fighter(i: int, step: float) -> void:
 		FightSim.State.OUT:
 			_loop(sprite, &"sleep")
 		_:
-			if absf(_sim.x[i] - _sim.prev_x[i]) > 0.01:
+			if _sim.pos[i].distance_squared_to(_sim.prev_pos[i]) > 0.0001:
 				_walk_hold[i] = WALK_HOLD
 			else:
 				_walk_hold[i] = maxf(0.0, _walk_hold[i] - step)
@@ -345,8 +356,7 @@ func _show_event(event: FightEvent) -> void:
 func _show_attack(event: FightEvent) -> void:
 	var actor: int = event.actor
 	var target: int = event.target()
-	var direction: float = 1.0 if actor == 0 else -1.0
-	var impact: Vector2 = Vector2(FLOOR_LEFT + _sim.x[target] - direction * 26.0, FEET_Y - IMPACT_HEIGHT)
+	var impact: Vector2 = FLOOR_ORIGIN + _sim.pos[target] + Vector2(_sim.facing[target] * 26.0, -IMPACT_HEIGHT)
 	match event.outcome:
 		FightEvent.Outcome.MISS:
 			_float_text("MISS", impact, COLOR_MISS, false)
@@ -387,7 +397,7 @@ func _show_knockdown(event: FightEvent) -> void:
 
 func _show_second_wind(event: FightEvent) -> void:
 	var actor: int = event.actor
-	_float_text("SECOND WIND!", Vector2(FLOOR_LEFT + _sim.x[actor], FEET_Y - HEAD_HEIGHT), COLOR_GOOD, true)
+	_float_text("SECOND WIND!", FLOOR_ORIGIN + _sim.pos[actor] - Vector2(0.0, HEAD_HEIGHT), COLOR_GOOD, true)
 	_say("%s refuses to stay down!" % _dogs[actor].name)
 	_crowd_jump()
 	Audio.play(&"cheer")

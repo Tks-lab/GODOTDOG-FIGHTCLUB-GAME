@@ -37,10 +37,15 @@ func _run() -> void:
 	_game = root.get_node("GameState")
 	var dogs: Array[DogData] = _game.get("owned_dogs")
 
+	# Its own save file, so the smoke test never touches the player's run.
+	_game.set("save_path", "user://smoke_savegame.tres")
+	_game.call("delete_save")
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await _frames()
+	_check(not (current_scene.get_node("%ContinueButton") as Button).visible, "no Continue without a saved run")
 	_press("NewGameButton")
 	await _frames()
+	_check(_game.call("has_save") == true, "starting a run saves it")
 	_game.call("new_game", 2040)
 	# Random events are triggered by hand below, so the money checks stay exact.
 	_game.set("events_enabled", false)
@@ -197,7 +202,7 @@ func _run() -> void:
 	for n: int in 16:
 		current_scene.call("_process", 0.5)
 	_check(sim.time > 2.0, "the fight runs in real time")
-	_check(sim.finished or not is_equal_approx(sim.x[0], FightSim.START_INSET), "the dogs move around the pit")
+	_check(sim.finished or not is_equal_approx(sim.pos[0].x, FightSim.START_INSET), "the dogs move around the pit")
 	var left_dog: AnimatedSprite2D = current_scene.get_node("%FighterLeft") as AnimatedSprite2D
 	_check(left_dog.position.x > 100.0, "the fighters are drawn where the fight has them")
 	# Pause: the fight stands still, a shout still gets through, then it carries on.
@@ -283,6 +288,45 @@ func _run() -> void:
 	await _frames()
 	_check(current_scene.name == "Credits", "credits scene loads")
 
+	# Saving: the run was autosaved along the way, and Menu no longer throws it away.
+	change_scene_to_file("res://scenes/kennel.tscn")
+	await _frames()
+	var saved_week: int = _game.get("week")
+	var saved_money: int = _game.get("money")
+	var saved_dogs: int = (_game.get("owned_dogs") as Array).size()
+	_press("BackButton")
+	await _frames()
+	_check(current_scene.name == "MainMenu", "Menu goes back to the main menu")
+	_check((current_scene.get_node("%ContinueButton") as Button).visible, "the menu offers Continue for a saved run")
+	_check((current_scene.get_node("%SaveLabel") as Label).text.contains("Week %d" % saved_week), "and says where it was left")
+	var confirm: Control = current_scene.get_node("%ConfirmPopup") as Control
+	_press("NewGameButton")
+	await _frames()
+	_check(confirm.visible, "New Game asks before replacing a saved run")
+	_press("KeepButton")
+	await _frames()
+	_check(not confirm.visible and current_scene.name == "MainMenu", "keeping the kennel closes the question")
+	# Wreck the running game: Continue has to bring the saved one back from the file.
+	_game.call("new_game", 7)
+	_press("ContinueButton")
+	await _frames()
+	_check(current_scene.name == "Kennel", "Continue opens the kennel")
+	_check(_game.get("week") == saved_week and _game.get("money") == saved_money, "Continue brings back the week and the money")
+	_check((_game.get("owned_dogs") as Array).size() == saved_dogs, "and the dogs")
+	_check((current_scene.get_node("%Yard") as Node2D).get_child_count() >= saved_dogs, "who are back in the yard")
+
+	# In debt: the house comes round, and the popup can be answered.
+	_game.set("money", -150)
+	var red: ActiveEvent = _game.call("trigger_event", &"in_the_red")
+	await _frames()
+	_check(red != null and _game.call("can_choose", red, 0) == true, "a kennel in debt is offered a way out")
+	_game.call("choose_event_option", 0)
+	_check(_game.get("money") > 0, "fighting for the house clears the debt")
+	_game.call("close_event")
+	await _frames()
+
 	_game.set("paused", true)
+	_game.set("autosave_enabled", false)
+	_game.call("delete_save")
 	print("SMOKE %s" % ("FAILED" if _failures > 0 else "OK"))
 	quit(1 if _failures > 0 else 0)

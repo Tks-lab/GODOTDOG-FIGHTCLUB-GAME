@@ -112,29 +112,34 @@ texture = ExtResource("5_ring")
 centered = false
 
 [node name="ShadowLeft" type="Sprite2D" parent="World"]
+z_index = 1
 unique_name_in_owner = true
-position = Vector2(-48, 290)
+position = Vector2(-48, 267)
 texture = ExtResource("10_shadow")
 
 [node name="ShadowRight" type="Sprite2D" parent="World"]
+z_index = 1
 unique_name_in_owner = true
-position = Vector2(688, 290)
+position = Vector2(688, 267)
 texture = ExtResource("10_shadow")
 
 [node name="FighterLeft" type="AnimatedSprite2D" parent="World"]
+z_index = 2
 unique_name_in_owner = true
 material = SubResource("flash_left")
-position = Vector2(-48, 238)
+position = Vector2(-48, 215)
 scale = Vector2(2, 2)
 flip_h = true
 
 [node name="FighterRight" type="AnimatedSprite2D" parent="World"]
+z_index = 2
 unique_name_in_owner = true
 material = SubResource("flash_right")
-position = Vector2(688, 238)
+position = Vector2(688, 215)
 scale = Vector2(2, 2)
 
 [node name="HitSparks" type="CPUParticles2D" parent="World"]
+z_index = 5
 unique_name_in_owner = true
 emitting = false
 amount = 12
@@ -151,10 +156,12 @@ scale_amount_max = 4.0
 color_ramp = SubResource("spark_fade")
 
 [node name="PitFront" type="Sprite2D" parent="World"]
+z_index = 6
 texture = ExtResource("7_posts")
 centered = false
 
 [node name="TagLeft" type="VBoxContainer" parent="World"]
+z_index = 7
 unique_name_in_owner = true
 offset_left = -200.0
 offset_top = 198.0
@@ -183,6 +190,7 @@ value = 100.0
 show_percentage = false
 
 [node name="TagRight" type="VBoxContainer" parent="World"]
+z_index = 7
 unique_name_in_owner = true
 offset_left = -200.0
 offset_top = 198.0

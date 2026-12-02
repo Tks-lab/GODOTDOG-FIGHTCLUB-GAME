@@ -1,15 +1,15 @@
 class_name FightSim
 extends RefCounted
-## Pure real-time fight simulation. Two dogs share a strip of floor; they close in,
-## wind up, bite, dodge, block, back off to catch their breath and get pushed around
-## until one is knocked out or the bell goes. No nodes, no globals; all randomness
+## Pure real-time fight simulation. Two dogs share the floor of a round pit; they move
+## across it and up and down it, close in, wind up, bite, dodge, block, back off to
+## catch their breath and get pushed around until one is knocked out or the bell goes. No nodes, no globals; all randomness
 ## comes from the RNG you pass in.
 ##
 ## It runs in fixed ticks, so a fight is the same whether it is watched at any
 ## frame rate (advance) or decided in one go (simulate).
 ##
 ##   var sim := FightSim.start(dog_a, dog_b, rng)
-##   for event in sim.advance(delta): ...   # every frame; then draw from sim.x, sim.state
+##   for event in sim.advance(delta): ...   # every frame; then draw from sim.drawn_pos(i), sim.facing, sim.state
 ##   sim.order(0, FightSim.Stance.PRESS)    # a shout from the corner
 ##
 ## How the four stats work:
@@ -32,22 +32,44 @@ const TICK: float = 0.05
 ## The bell: with no knockout by now, the judges decide.
 const FIGHT_SECONDS: float = 60.0
 
-# --- The floor, in pixels. Fighter 0 is always on the left and faces right. ---
+# --- The floor: a round pit seen from the side, so an ellipse. `x` runs across it
+# (0 to FLOOR_WIDTH) and `y` is depth in screen pixels (-FLOOR_DEPTH at the far wall,
+# FLOOR_DEPTH at the near one). Depth is foreshortened: one pixel of depth is
+# DEPTH_SCALE pixels of ground. The distances below are ground distances. ---
 const FLOOR_WIDTH: float = 440.0
+const FLOOR_DEPTH: float = 28.0
+const DEPTH_SCALE: float = 2.0
 const START_INSET: float = 70.0
-## A dog this close to the wall behind it has no room to dodge.
-const WALL_MARGIN: float = 18.0
+## How far out a dog is: 0 in the middle, 1 on the wall. From here on, with the
+## other dog in front of it, it is cornered and has no room to dodge.
+const WALL_EDGE: float = 0.9
 ## The two never stand closer than this, nose to nose.
 const MIN_GAP: float = 72.0
 ## A bite can start when the gap is this small; it lunges LUNGE further.
 const REACH: float = 104.0
 const LUNGE: float = 22.0
+## Dogs circle each other. A dog's bearing is the angle (on the ground, in radians)
+## between "straight in front of the other dog" and where it stands: 0 is head on,
+## positive is round towards the near side of the pit, negative towards the far side.
+## To bite, a dog must be within BITE_CONE of head on, so bites land side-on.
+const BITE_CONE: float = 0.3
+## How far round a dog goes while it waits for its next bite, by stance.
+const CIRCLE: Array[float] = [0.0, 0.0, 1.0, 1.25]
+## Chance, each time it thinks, that a waiting dog picks a new place to circle to.
+const CIRCLE_CHANCE: float = 0.5
+## A dog only turns round once the other is clearly on its other side.
+const TURN_GAP: float = 10.0
+## A cornered dog may try to slip round the other one; it gets this long.
+const SLIP_CHANCE: float = 0.45
+const SLIP_TIME: float = 1.3
 const GUARD_GAP: float = 56.0
 const REST_GAP: float = 22.0
-const MOVE_BASE: float = 34.0
+const MOVE_BASE: float = 46.0
 const MOVE_PER_SPEED: float = 0.55
 const RETREAT_SHARE: float = 0.7
 const DODGE_SPEED: float = 170.0
+## How much of a dodge goes sideways (up or down the pit) rather than straight back.
+const DODGE_SIDE: float = 0.8
 const DODGE_MOVE_TIME: float = 0.22
 const KNOCK_SPEED: float = 110.0
 const KNOCK_DECAY: float = 0.72
@@ -87,7 +109,7 @@ const PRESS_PER_TEMPER: float = 0.006
 const HURT_FRACTION: float = 0.3
 
 # --- Damage and energy. ---
-const DAMAGE_SCALE: float = 0.175
+const DAMAGE_SCALE: float = 0.186
 const DAMAGE_SPREAD: float = 0.15
 ## A dog on empty energy hits at this fraction of its power and moves at this fraction of its pace.
 const TIRED_DAMAGE_FLOOR: float = 0.4
@@ -143,9 +165,13 @@ var dogs: Array[DogData] = []
 var time: float = 0.0
 var finished: bool = false
 var result: FightResult
-## Where each fighter stands on the floor (0 to FLOOR_WIDTH), now and one tick ago.
-var x: Array[float] = [0.0, 0.0]
-var prev_x: Array[float] = [0.0, 0.0]
+## Where each fighter's paws are on the floor, now and one tick ago: x across the pit
+## (0 to FLOOR_WIDTH), y in depth (negative is the far side).
+var pos: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+var prev_pos: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+## Which way each fighter looks: 1.0 is right, -1.0 is left. They start with
+## fighter 0 on the left, but they can swap sides.
+var facing: Array[float] = [1.0, -1.0]
 var hp: Array[int] = [0, 0]
 var energy: Array[float] = [ENERGY_MAX, ENERGY_MAX]
 var state: Array[State] = [State.FREE, State.FREE]
@@ -160,7 +186,13 @@ var _state_length: Array[float] = [0.0, 0.0]
 var _cooldown: Array[float] = [0.0, 0.0]
 var _think: Array[float] = [0.0, 0.0]
 var _goal_gap: Array[float] = [0.0, 0.0]
+var _goal_bearing: Array[float] = [0.0, 0.0]
 var _knock: Array[float] = [0.0, 0.0]
+var _knock_dir: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+## Ground direction of the lunge or dodge a fighter is in the middle of.
+var _move_dir: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+var _slip: Array[float] = [0.0, 0.0]
+var _slip_side: Array[float] = [1.0, 1.0]
 var _obey_at: Array[float] = [0.0, 0.0]
 var _heard: Array[bool] = [true, true]
 var _sure_hit: Array[bool] = [false, false]
@@ -227,9 +259,31 @@ func obey_delay(index: int) -> float:
 
 
 ## Where a fighter is between the last two ticks, for smooth drawing.
-func drawn_x(index: int) -> float:
+func drawn_pos(index: int) -> Vector2:
 	var blend: float = 1.0 if finished else clampf(_carry / TICK, 0.0, 1.0)
-	return lerpf(prev_x[index], x[index], blend)
+	return prev_pos[index].lerp(pos[index], blend)
+
+
+## Ground distance between the two fighters.
+func gap() -> float:
+	return _ground(pos[1] - pos[0]).length()
+
+
+## How far round the other dog a fighter stands: 0 is head on (see BITE_CONE).
+func bearing(index: int) -> float:
+	var from_foe: Vector2 = _ground(pos[index] - pos[1 - index])
+	return atan2(from_foe.y, -facing[index] * from_foe.x)
+
+
+## The nearest point to `point` that is on the floor.
+static func on_floor(point: Vector2) -> Vector2:
+	var half: float = FLOOR_WIDTH * 0.5
+	var out: Vector2 = Vector2((point.x - half) / half, point.y / FLOOR_DEPTH)
+	var far_out: float = out.length()
+	if far_out <= 1.0:
+		return point
+	out /= far_out
+	return Vector2(half + out.x * half, out.y * FLOOR_DEPTH)
 
 
 ## How far through its current state a fighter is, 0.0-1.0.
@@ -243,10 +297,23 @@ func seconds_left() -> float:
 	return maxf(0.0, FIGHT_SECONDS - time)
 
 
+## True when a fighter has the wall at its back and the other dog in front of it.
 func is_cornered(index: int) -> bool:
-	if index == 0:
-		return x[0] <= WALL_MARGIN
-	return x[1] >= FLOOR_WIDTH - WALL_MARGIN
+	var half: float = FLOOR_WIDTH * 0.5
+	var out: Vector2 = Vector2((pos[index].x - half) / half, pos[index].y / FLOOR_DEPTH)
+	if out.length() < WALL_EDGE:
+		return false
+	var wall: Vector2 = Vector2(out.x / half, out.y / (FLOOR_DEPTH * DEPTH_SCALE)).normalized()
+	var away: Vector2 = _ground(pos[index] - pos[1 - index]).normalized()
+	return wall.dot(away) > 0.6
+
+
+static func _ground(on_screen: Vector2) -> Vector2:
+	return Vector2(on_screen.x, on_screen.y * DEPTH_SCALE)
+
+
+static func _screen(on_ground: Vector2) -> Vector2:
+	return Vector2(on_ground.x, on_ground.y / DEPTH_SCALE)
 
 
 # --- The fight ---
@@ -256,8 +323,8 @@ func _begin(dog_a: DogData, dog_b: DogData, rng: RandomNumberGenerator) -> void:
 	dogs = [dog_a, dog_b]
 	_rng = rng
 	result = FightResult.new()
-	x = [START_INSET, FLOOR_WIDTH - START_INSET]
-	prev_x = x.duplicate()
+	pos = [Vector2(START_INSET, 0.0), Vector2(FLOOR_WIDTH - START_INSET, 0.0)]
+	prev_pos = pos.duplicate()
 	for i: int in 2:
 		hp[i] = maxi(dogs[i].current_hp(), 1)
 		result.start_hp[i] = hp[i]
@@ -271,15 +338,15 @@ func _begin(dog_a: DogData, dog_b: DogData, rng: RandomNumberGenerator) -> void:
 func _tick() -> void:
 	time += TICK
 	_ticks += 1
-	prev_x[0] = x[0]
-	prev_x[1] = x[1]
-	var gap: float = x[1] - x[0]
+	prev_pos[0] = pos[0]
+	prev_pos[1] = pos[1]
+	var apart: float = gap()
 	for i: int in 2:
 		_cooldown[i] -= TICK
 		if state[i] == State.DOWN or state[i] == State.OUT:
 			continue
 		var regen: float = REGEN_BASE + dogs[i].stamina * REGEN_PER_STAMINA
-		if state[i] == State.FREE and gap > REACH + REST_GAP:
+		if state[i] == State.FREE and apart > REACH + REST_GAP:
 			regen *= REST_BONUS
 		if stance[i] == Stance.GUARD:
 			regen *= GUARD_REGEN
@@ -292,23 +359,23 @@ func _tick() -> void:
 	if finished:
 		return
 	_keep_apart()
+	_turn()
 	if time >= FIGHT_SECONDS - TICK * 0.5:
 		_finish(_judges_pick(), false)
 
 
 func _update(i: int) -> void:
 	var other: int = 1 - i
-	var side: float = 1.0 if i == 0 else -1.0
 	match state[i]:
 		State.FREE:
-			_update_free(i, other, side)
+			_update_free(i, other)
 		State.WINDUP:
 			_timer[i] -= TICK
 			if _timer[i] <= 0.0:
 				_strike(i, other)
 		State.STRIKE:
 			_timer[i] -= TICK
-			x[i] += side * (LUNGE / STRIKE_TIME) * TICK
+			pos[i] += _screen(_move_dir[i] * (LUNGE / STRIKE_TIME) * TICK)
 			if _timer[i] <= 0.0:
 				if _wants_follow_up[i] and state[other] != State.DOWN and state[other] != State.OUT:
 					_wind_up(i, other, true)
@@ -321,12 +388,12 @@ func _update(i: int) -> void:
 		State.DODGE:
 			_timer[i] -= TICK
 			if _state_length[i] - _timer[i] <= DODGE_MOVE_TIME:
-				x[i] -= side * DODGE_SPEED * TICK
+				pos[i] += _screen(_move_dir[i] * DODGE_SPEED * TICK)
 			if _timer[i] <= 0.0:
 				_enter(i, State.FREE, 0.0)
 		State.STAGGER:
 			_timer[i] -= TICK
-			x[i] -= side * _knock[i] * TICK
+			pos[i] += _screen(_knock_dir[i] * _knock[i] * TICK)
 			_knock[i] *= KNOCK_DECAY
 			if _timer[i] <= 0.0:
 				_enter(i, State.FREE, 0.0)
@@ -342,8 +409,8 @@ func _update(i: int) -> void:
 			pass
 
 
-## A free dog thinks, bites if it can, and otherwise keeps the gap it wants.
-func _update_free(i: int, other: int, side: float) -> void:
+## A free dog thinks, bites if it can, and otherwise walks to where it wants to stand.
+func _update_free(i: int, other: int) -> void:
 	_think[i] -= TICK
 	# The moment a shout sinks in, the dog stops and thinks again.
 	if not _heard[i] and time >= _obey_at[i] - TICK * 0.5:
@@ -351,27 +418,52 @@ func _update_free(i: int, other: int, side: float) -> void:
 		_think[i] = 0.0
 	if _think[i] <= 0.0:
 		_decide(i, other)
-	var gap: float = x[1] - x[0]
 	var foe_down: bool = state[other] == State.DOWN or state[other] == State.OUT
 	var ready: bool = not foe_down and _cooldown[i] <= APPROACH_LEAD and energy[i] >= _attack_cost(i) * 0.5
-	if ready and _cooldown[i] <= 0.0 and gap <= REACH and _rng.randf() < START_CHANCE[stance[i]]:
-		_wind_up(i, other, false)
-		return
-	var goal: float = _goal_gap[i]
+	if _slip[i] > 0.0:
+		_slip[i] -= TICK
+	elif ready and _cooldown[i] <= 0.0 and gap() <= REACH and absf(bearing(i)) <= BITE_CONE:
+		if _rng.randf() < START_CHANCE[stance[i]]:
+			_wind_up(i, other, false)
+			return
+	_walk(i, other, _spot(i, other, ready, foe_down))
+
+
+## Where a free dog wants to stand: beside the other one, on its own side of it.
+func _spot(i: int, other: int, ready: bool, foe_down: bool) -> Vector2:
+	if _slip[i] > 0.0:
+		# Round the other dog: aim past it, hard up or down the pit.
+		return on_floor(pos[other] + Vector2(facing[i] * REACH, _slip_side[i] * FLOOR_DEPTH * 2.0))
+	var want_gap: float = _goal_gap[i]
+	var angle: float = _goal_bearing[i]
 	if foe_down:
-		goal = REACH + 50.0
-	elif ready and stance[i] != Stance.GUARD:
-		goal = REACH - 8.0
+		want_gap = REACH + 50.0
+		angle = bearing(i)
+	elif stance[i] == Stance.PRESS or (ready and stance[i] != Stance.GUARD):
+		# Coming in to bite: straight at it from wherever it is.
+		angle = clampf(bearing(i), -BITE_CONE * 0.6, BITE_CONE * 0.6)
+		if ready:
+			want_gap = REACH - 8.0
+	var offset: Vector2 = Vector2(-facing[i] * cos(angle), sin(angle)) * want_gap
+	return on_floor(pos[other] + _screen(offset))
+
+
+## One tick of walking towards a spot. Backing away from the other dog is slower.
+func _walk(i: int, other: int, spot: Vector2) -> void:
+	var path: Vector2 = _ground(spot - pos[i])
+	var left: float = path.length()
+	if left <= 3.0:
+		return
 	var pace: float = (MOVE_BASE + dogs[i].speed * MOVE_PER_SPEED) * _pace(i)
-	if gap > goal + 3.0:
-		x[i] += side * pace * TICK
-	elif gap < goal - 3.0:
-		x[i] -= side * pace * RETREAT_SHARE * TICK
+	if _slip[i] <= 0.0 and path.dot(_ground(pos[other] - pos[i])) < 0.0:
+		pace *= RETREAT_SHARE
+	pos[i] += _screen(path / left * minf(pace * TICK, left))
 
 
 ## Picks a stance (the corner's order, or its own idea) and how close to stand.
 func _decide(i: int, other: int) -> void:
 	_think[i] = _rng.randf_range(THINK_MIN, THINK_MAX)
+	var before: Stance = stance[i]
 	if orders[i] != Stance.AUTO and _heard[i]:
 		stance[i] = orders[i]
 	else:
@@ -383,6 +475,13 @@ func _decide(i: int, other: int) -> void:
 			_goal_gap[i] = REACH + GUARD_GAP
 		_:
 			_goal_gap[i] = REACH + _rng.randf_range(8.0, 40.0)
+	# Now and then it picks a new place to circle round to while it waits.
+	if stance[i] != before or _rng.randf() < CIRCLE_CHANCE:
+		_goal_bearing[i] = _rng.randf_range(-CIRCLE[stance[i]], CIRCLE[stance[i]])
+	# With the wall at its back, a dog that is not pressing may try to slip round.
+	if stance[i] != Stance.PRESS and _slip[i] <= 0.0 and is_cornered(i) and _rng.randf() < SLIP_CHANCE:
+		_slip[i] = SLIP_TIME
+		_slip_side[i] = -1.0 if pos[other].y > 0.0 else 1.0
 
 
 func _own_idea(i: int, other: int) -> Stance:
@@ -413,6 +512,9 @@ func _wind_up(i: int, other: int, follow_up: bool) -> void:
 	if _rng.randf() > _accuracy(i, other, false):
 		energy[other] = maxf(0.0, energy[other] - DODGE_COST)
 		_enter(other, State.DODGE, length + DODGE_TAIL)
+		# Hop back and to the side of the pit with more room.
+		var side: float = -1.0 if pos[other].y > 0.0 else 1.0
+		_move_dir[other] = (_away(other, i) + Vector2(0.0, side * DODGE_SIDE)).normalized()
 		return
 	var block_chance: float = 0.0
 	if dogs[other].archetype == DogData.Archetype.TANK:
@@ -428,6 +530,7 @@ func _wind_up(i: int, other: int, follow_up: bool) -> void:
 ## The bite lands, or does not.
 func _strike(i: int, other: int) -> void:
 	_enter(i, State.STRIKE, STRIKE_TIME)
+	_move_dir[i] = _away(other, i)
 	_cooldown[i] = (COOLDOWN_BASE - dogs[i].speed * COOLDOWN_PER_SPEED) * COOLDOWN_FACTOR[stance[i]] / _pace(i)
 	if state[other] == State.DOWN or state[other] == State.OUT:
 		return
@@ -439,7 +542,7 @@ func _strike(i: int, other: int) -> void:
 	event.follow_up = _follow_up[i]
 	var blocked: bool = false
 	var connects: bool = true
-	if state[other] == State.DODGE or x[1] - x[0] > REACH + LUNGE + 4.0:
+	if state[other] == State.DODGE or gap() > REACH + LUNGE + 4.0:
 		connects = false
 	elif state[other] == State.BLOCK:
 		blocked = true
@@ -488,6 +591,7 @@ func _strike(i: int, other: int) -> void:
 
 	if hp[other] > 0:
 		_knock[other] = KNOCK_SPEED * force
+		_knock_dir[other] = _away(other, i)
 		_enter(other, State.STAGGER, STAGGER_TIME * force)
 		if attacker.archetype == DogData.Archetype.SPEEDSTER and not _follow_up[i] and not blocked:
 			_wants_follow_up[i] = _rng.randf() < SPEEDSTER_FOLLOW_UP_CHANCE
@@ -533,18 +637,51 @@ func _enter(i: int, new_state: State, length: float) -> void:
 	_state_length[i] = length
 
 
+## Ground direction from fighter `from` to fighter `i`.
+func _away(i: int, from: int) -> Vector2:
+	var between: Vector2 = _ground(pos[i] - pos[from])
+	if between.length() < 0.001:
+		return Vector2(-facing[i], 0.0)
+	return between.normalized()
+
+
 ## Keeps both dogs on the floor and a nose apart. A dog on the wall holds its ground.
 func _keep_apart() -> void:
-	var overlap: float = MIN_GAP - (x[1] - x[0])
-	if overlap > 0.0:
-		x[0] -= overlap * 0.5
-		x[1] += overlap * 0.5
-	if x[0] < 0.0:
-		x[0] = 0.0
-		x[1] = maxf(x[1], MIN_GAP)
-	if x[1] > FLOOR_WIDTH:
-		x[1] = FLOOR_WIDTH
-		x[0] = minf(x[0], FLOOR_WIDTH - MIN_GAP)
+	_push_apart(0.5)
+	var held: Array[bool] = [false, false]
+	for i: int in 2:
+		var inside: Vector2 = on_floor(pos[i])
+		held[i] = not inside.is_equal_approx(pos[i])
+		pos[i] = inside
+	# Whatever the wall took back, the dog with room behind it gives up.
+	if held[0] != held[1]:
+		_push_apart(0.0 if held[0] else 1.0)
+		pos[0] = on_floor(pos[0])
+		pos[1] = on_floor(pos[1])
+
+
+## Opens the gap to MIN_GAP. `share` is how much of the push fighter 0 takes.
+func _push_apart(share: float) -> void:
+	var short: float = MIN_GAP - gap()
+	if short <= 0.0:
+		return
+	var line: Vector2 = _away(1, 0)
+	pos[0] -= _screen(line * short * share)
+	pos[1] += _screen(line * short * (1.0 - share))
+
+
+## Dogs face each other. They only turn once they have clearly swapped sides.
+func _turn() -> void:
+	var across: float = pos[1].x - pos[0].x
+	if absf(across) < TURN_GAP:
+		return
+	var side: float = 1.0 if across > 0.0 else -1.0
+	if not is_equal_approx(facing[0], side):
+		facing[0] = side
+		facing[1] = -side
+		# Whoever was slipping round has made it.
+		_slip[0] = 0.0
+		_slip[1] = 0.0
 
 
 ## No knockout: the dog with more of its HP left wins, then damage dealt, then a coin flip.

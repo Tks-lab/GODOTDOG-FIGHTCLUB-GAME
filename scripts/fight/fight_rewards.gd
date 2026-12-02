@@ -4,7 +4,9 @@ extends RefCounted
 
 ## Winner's purse by weight class (middle, heavy, super heavy).
 const PURSE_WIN: Array[int] = [150, 240, 360]
-const PURSE_LOSS_SHARE: float = 0.25
+const PURSE_LOSS_SHARE: float = 0.35
+## Tougher rivals draw bigger purses: this much more for each level above 1.
+const PURSE_PER_LEVEL: float = 0.08
 ## A full hype meter adds this much to the purse.
 const HYPE_BONUS_MAX: float = 0.5
 
@@ -29,8 +31,13 @@ const INJURIES: Array[String] = [
 ]
 
 
-static func purse(weight_class: BreedData.WeightClass, won: bool, hype: float) -> int:
-	var base: float = PURSE_WIN[weight_class]
+## What the winner is promised before the crowd's bonus.
+static func listed_purse(weight_class: BreedData.WeightClass, rival_level: int = 1) -> float:
+	return PURSE_WIN[weight_class] * (1.0 + PURSE_PER_LEVEL * maxi(rival_level - 1, 0))
+
+
+static func purse(weight_class: BreedData.WeightClass, won: bool, hype: float, rival_level: int = 1) -> int:
+	var base: float = listed_purse(weight_class, rival_level)
 	if not won:
 		return roundi(base * PURSE_LOSS_SHARE)
 	return roundi(base * (1.0 + HYPE_BONUS_MAX * clampf(hype / FightSim.HYPE_MAX, 0.0, 1.0)))
