@@ -49,8 +49,6 @@ func summary(outcome: EventOutcome) -> String:
 		cash += amount
 	if cash != 0:
 		parts.append("%s$%d" % ["+" if cash > 0 else "-", absi(cash)])
-	if not is_zero_approx(outcome.heat):
-		parts.append("Heat %+d" % roundi(outcome.heat))
 	var stats: Dictionary[String, int] = {
 		"Condition": outcome.dog_health, "Loyalty": outcome.dog_loyalty, "Temper": outcome.dog_temper,
 		"XP": outcome.dog_xp, "HP": outcome.dog_max_hp, "Damage": outcome.dog_damage,
@@ -62,8 +60,6 @@ func summary(outcome: EventOutcome) -> String:
 	if outcome.all_dogs_health != 0:
 		parts.append("All dogs Condition %+d" % outcome.all_dogs_health)
 	match outcome.special:
-		EventOutcome.Special.CANCEL_FIGHT_NIGHT:
-			parts.append("No fight night this week")
 		EventOutcome.Special.ODDS_BOOST:
 			parts.append("Bets pay x%.2f this week" % outcome.special_amount)
 		EventOutcome.Special.BENCH_DOG:

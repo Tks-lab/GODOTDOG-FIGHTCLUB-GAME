@@ -8,8 +8,7 @@ const CREDITS_TEXT: String = """UNDERDOG FIGHT CLUB
 ART
 Dog sprites based on "Pixel Dogs" by Benvictus (benvictus.itch.io)
   recoloured and reshaped into fifteen breeds for this game
-Interface: Pixel UI Pack by Kenney (kenney.nl), CC0
-Arena, crowd and backdrops: made for this game
+Interface, icons, arena, crowd and backdrops: made for this game
 
 MUSIC
 "Cyber Tracks Volume 1" by FabienC @ Rusted Studio

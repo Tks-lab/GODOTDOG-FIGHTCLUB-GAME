@@ -34,7 +34,7 @@ fail_outcome = SubResource("outcome_3")
 [resource]
 script = ExtResource("1_event")
 id = &"off_his_food"
-category = 3
+category = 2
 title = "Off his food"
 body = "{dog} has not touched his bowl in two days."
 choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2")])

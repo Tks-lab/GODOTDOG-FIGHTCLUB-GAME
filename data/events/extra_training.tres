@@ -40,7 +40,7 @@ outcome = SubResource("outcome_3")
 [resource]
 script = ExtResource("1_event")
 id = &"extra_training"
-category = 3
+category = 2
 title = "Full of beans"
 body = "{dog} is bouncing off the walls this week. How do you use it?"
 choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])

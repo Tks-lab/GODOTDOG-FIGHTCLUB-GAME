@@ -1,13 +1,14 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/arena.gd" id="1_arena"]
 [ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_wall.png" id="2_wall"]
 [ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/crowd_far.png" id="3_far"]
 [ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/crowd_near.png" id="4_near"]
-[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_ring.png" id="5_ring"]
-[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_ropes.png" id="6_ropes"]
-[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_posts.png" id="7_posts"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_pit.png" id="5_ring"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_pit_front.png" id="7_posts"]
 [ext_resource type="Shader" path="res://shaders/hit_flash.gdshader" id="8_flash"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_tier.png" id="9_tier"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/actor_shadow.png" id="10_shadow"]
 
 [sub_resource type="ShaderMaterial" id="flash_left"]
 shader = ExtResource("8_flash")
@@ -62,6 +63,9 @@ content_margin_bottom = 2.0
 bg_color = Color(0.051, 0.047, 0.071, 0.82)
 anti_aliasing = false
 
+[sub_resource type="ButtonGroup" id="corner_group"]
+allow_unpress = true
+
 [sub_resource type="Gradient" id="spark_fade"]
 colors = PackedColorArray(1, 0.95, 0.7, 1, 0.98, 0.78, 0.29, 0)
 
@@ -87,27 +91,41 @@ position = Vector2(0, 132)
 texture = ExtResource("3_far")
 centered = false
 
+[node name="Tier" type="Sprite2D" parent="World"]
+texture = ExtResource("9_tier")
+centered = false
+
 [node name="CrowdNear" type="Sprite2D" parent="World"]
 unique_name_in_owner = true
 position = Vector2(0, 158)
 texture = ExtResource("4_near")
 centered = false
 
-[node name="Ring" type="Sprite2D" parent="World"]
+[node name="Pit" type="Sprite2D" parent="World"]
 texture = ExtResource("5_ring")
 centered = false
+
+[node name="ShadowLeft" type="Sprite2D" parent="World"]
+unique_name_in_owner = true
+position = Vector2(-48, 290)
+texture = ExtResource("10_shadow")
+
+[node name="ShadowRight" type="Sprite2D" parent="World"]
+unique_name_in_owner = true
+position = Vector2(688, 290)
+texture = ExtResource("10_shadow")
 
 [node name="FighterLeft" type="AnimatedSprite2D" parent="World"]
 unique_name_in_owner = true
 material = SubResource("flash_left")
-position = Vector2(236, 238)
+position = Vector2(-48, 238)
 scale = Vector2(2, 2)
 flip_h = true
 
 [node name="FighterRight" type="AnimatedSprite2D" parent="World"]
 unique_name_in_owner = true
 material = SubResource("flash_right")
-position = Vector2(404, 238)
+position = Vector2(688, 238)
 scale = Vector2(2, 2)
 
 [node name="HitSparks" type="CPUParticles2D" parent="World"]
@@ -126,14 +144,65 @@ scale_amount_min = 2.0
 scale_amount_max = 4.0
 color_ramp = SubResource("spark_fade")
 
-[node name="Ropes" type="Sprite2D" parent="World"]
-modulate = Color(1, 1, 1, 0.3)
-texture = ExtResource("6_ropes")
-centered = false
-
-[node name="Posts" type="Sprite2D" parent="World"]
+[node name="PitFront" type="Sprite2D" parent="World"]
 texture = ExtResource("7_posts")
 centered = false
+
+[node name="TagLeft" type="VBoxContainer" parent="World"]
+unique_name_in_owner = true
+offset_left = -200.0
+offset_top = 198.0
+offset_right = -100.0
+offset_bottom = 220.0
+mouse_filter = 2
+theme_override_constants/separation = -1
+alignment = 2
+
+[node name="TagLeftName" type="Label" parent="World/TagLeft"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TagLabel"
+text = "Dog"
+horizontal_alignment = 1
+
+[node name="TagLeftHp" type="ProgressBar" parent="World/TagLeft"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 4)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"BlueBar"
+step = 0.0
+value = 100.0
+show_percentage = false
+
+[node name="TagRight" type="VBoxContainer" parent="World"]
+unique_name_in_owner = true
+offset_left = -200.0
+offset_top = 198.0
+offset_right = -100.0
+offset_bottom = 220.0
+mouse_filter = 2
+theme_override_constants/separation = -1
+alignment = 2
+
+[node name="TagRightName" type="Label" parent="World/TagRight"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TagLabel"
+text = "Dog"
+horizontal_alignment = 1
+
+[node name="TagRightHp" type="ProgressBar" parent="World/TagRight"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 4)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"RedBar"
+step = 0.0
+value = 100.0
+show_percentage = false
 
 [node name="FloatLayer" type="Control" parent="."]
 unique_name_in_owner = true
@@ -157,12 +226,24 @@ theme_override_styles/panel = SubResource("hud_panel")
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="LeftName" type="Label" parent="LeftPanel/Rows"]
+[node name="NameRow" type="HBoxContainer" parent="LeftPanel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LeftName" type="Label" parent="LeftPanel/Rows/NameRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.435, 0.64, 0.91, 1)
+size_flags_horizontal = 3
+theme_type_variation = &"BlueLabel"
 text = "Your dog"
 clip_text = true
+
+[node name="LeftStance" type="Label" parent="LeftPanel/Rows/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "STEADY"
+horizontal_alignment = 2
 
 [node name="HpRow" type="HBoxContainer" parent="LeftPanel/Rows"]
 layout_mode = 2
@@ -209,10 +290,21 @@ theme_override_styles/panel = SubResource("hud_panel")
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="RightName" type="Label" parent="RightPanel/Rows"]
+[node name="NameRow" type="HBoxContainer" parent="RightPanel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RightStance" type="Label" parent="RightPanel/Rows/NameRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.45, 0.5, 1)
+theme_type_variation = &"DimLabel"
+text = "STEADY"
+
+[node name="RightName" type="Label" parent="RightPanel/Rows/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RedLabel"
 text = "Their dog"
 horizontal_alignment = 2
 clip_text = true
@@ -263,11 +355,11 @@ theme_override_styles/panel = SubResource("hud_panel")
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="RoundLabel" type="Label" parent="CenterPanel/Rows"]
+[node name="ClockLabel" type="Label" parent="CenterPanel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
-text = "ROUND 1"
+theme_type_variation = &"GoldLabel"
+text = "TIME 60"
 horizontal_alignment = 1
 
 [node name="HypeRow" type="HBoxContainer" parent="CenterPanel/Rows"]
@@ -301,53 +393,83 @@ theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
 theme_override_colors/font_outline_color = Color(0.051, 0.047, 0.071, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 48
-text = "ROUND 1"
+text = "FIGHT!"
 horizontal_alignment = 1
 
-[node name="SayPanel" type="PanelContainer" parent="."]
+[node name="BottomBar" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 6.0
-offset_top = -22.0
-offset_right = -150.0
-offset_bottom = -4.0
+offset_top = -24.0
+offset_right = -6.0
+offset_bottom = -3.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_constants/separation = 4
+
+[node name="CornerBox" type="HBoxContainer" parent="BottomBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="CornerLabel" type="Label" parent="BottomBar/CornerBox"]
+layout_mode = 2
+theme_type_variation = &"BlueLabel"
+text = "SHOUT"
+
+[node name="PressButton" type="Button" parent="BottomBar/CornerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Get in close and keep biting. Tiring."
+theme_type_variation = &"DarkButton"
+toggle_mode = true
+button_group = SubResource("corner_group")
+text = "Press"
+
+[node name="SteadyButton" type="Button" parent="BottomBar/CornerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Pick your moments."
+theme_type_variation = &"DarkButton"
+toggle_mode = true
+button_group = SubResource("corner_group")
+text = "Steady"
+
+[node name="GuardButton" type="Button" parent="BottomBar/CornerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Back off, guard and get your breath back."
+theme_type_variation = &"DarkButton"
+toggle_mode = true
+button_group = SubResource("corner_group")
+text = "Cover up"
+
+[node name="SayPanel" type="PanelContainer" parent="BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("say_panel")
 
-[node name="Commentary" type="Label" parent="SayPanel"]
+[node name="Commentary" type="Label" parent="BottomBar/SayPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Commentary"
 clip_text = true
 
-[node name="Buttons" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -146.0
-offset_top = -24.0
-offset_right = -6.0
-offset_bottom = -3.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_constants/separation = 4
-alignment = 2
-
-[node name="SpeedButton" type="Button" parent="Buttons"]
+[node name="SpeedButton" type="Button" parent="BottomBar"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Speed 1x"
+tooltip_text = "Fight speed"
+theme_type_variation = &"DarkButton"
+text = "1x"
 
-[node name="SkipButton" type="Button" parent="Buttons"]
+[node name="SkipButton" type="Button" parent="BottomBar"]
 unique_name_in_owner = true
 layout_mode = 2
+tooltip_text = "Skip to the result"
+theme_type_variation = &"DarkButton"
 text = "Skip"
 
 [node name="ResultPanel" type="ColorRect" parent="."]

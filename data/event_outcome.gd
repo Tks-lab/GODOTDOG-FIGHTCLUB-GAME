@@ -5,8 +5,6 @@ extends Resource
 
 enum Special {
 	NONE,
-	## Police shut the arena: no fight card this week.
-	CANCEL_FIGHT_NIGHT,
 	## Winning bets pay more this week. `special_amount` is the multiplier.
 	ODDS_BOOST,
 	## The event's dog cannot fight this week.
@@ -23,7 +21,6 @@ enum Special {
 
 @export_multiline var text: String = ""
 @export var money: int = 0
-@export var heat: float = 0.0
 
 @export_group("Effect on the event's dog")
 @export var dog_health: int = 0

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless smoke test of the whole loop:
-## menu -> intro -> kennel -> market -> an event -> a full week -> fight card -> arena -> next week.
+## menu -> intro -> kennel yard (dogs, staff) -> market -> an event -> a full week -> fight card -> arena -> next week.
 ## Run: godot --headless --path . -s tests/smoke_kennel.gd
 
 const DAY: float = WeekClock.SECONDS_PER_DAY
@@ -56,13 +56,55 @@ func _run() -> void:
 	_check(current_scene.name == "Kennel", "intro leads to the kennel")
 	_check(_game.get("year") == 2040, "the game starts in 2040")
 
-	# Kennel roster.
-	var table: Tree = current_scene.get_node("%DogTable") as Tree
-	_check(table.get_root().get_child_count() == 3, "kennel lists 3 dogs")
-	_check(table.get_root().get_child(0).get_text(0) == "Brick", "first dog is Brick")
-	_check(table.get_root().get_child(0).get_text(1) == "American Bully", "Brick is an American Bully")
-	_check(table.get_root().get_child(0).get_icon(0) != null, "roster rows have a breed icon")
-	_check(table.get_selected() != null, "a dog is selected for the detail card")
+	# The yard: every dog and the three staff are there, and clicking them works.
+	var yard: Node2D = current_scene.get_node("%Yard") as Node2D
+	var dog_actors: Array[YardActor] = []
+	var staff_actors: Dictionary[StaffData.Role, YardActor] = {}
+	for child: Node in yard.get_children():
+		var actor: YardActor = child as YardActor
+		if actor != null and actor.dog != null:
+			dog_actors.append(actor)
+		elif actor != null and actor.staff != null:
+			staff_actors[actor.staff.role] = actor
+	_check(dog_actors.size() == 3, "every dog is in the yard")
+	_check(staff_actors.size() == 3, "the vet, the coach and the cook are in the yard")
+	var brick: YardActor = dog_actors[0]
+	_check(brick.dog.name == "Brick", "the first dog in the yard is Brick")
+	_check((brick.get_node("%Sprite") as AnimatedSprite2D).is_playing(), "the dogs in the yard are animated")
+	_check((brick.get_node("%NameLabel") as Label).text == "Brick", "each dog wears its name")
+	var drawer: Control = current_scene.get_node("%Drawer") as Control
+	_check(not drawer.visible, "no dog card until a dog is clicked")
+	(brick.get_node("%HitButton") as Button).pressed.emit()
+	await _frames(1)
+	_check(drawer.visible, "clicking a dog opens its card")
+	var loyalty: int = brick.dog.loyalty
+	_press("PetButton")
+	_check(brick.dog.loyalty == loyalty + KennelCare.PET_LOYALTY, "petting a dog raises its loyalty")
+	_check((current_scene.get_node("%PetButton") as Button).disabled, "a dog is petted once a day")
+	_press("TreatButton")
+	_check(_game.get("money") == 1000 - KennelCare.TREAT_COST, "a treat costs money")
+	var staff_popup: Control = current_scene.get_node("%StaffPopup") as Control
+	_check(not staff_popup.visible, "no staff popup to start with")
+	(staff_actors[StaffData.Role.COACH].get_node("%HitButton") as Button).pressed.emit()
+	await _frames(1)
+	_check(staff_popup.visible, "clicking the coach opens his popup")
+	_check((staff_popup.get_node("%NameLabel") as Label).text == "Coach Rocco", "the popup names the coach")
+	var damage: int = brick.dog.damage
+	(staff_popup.get_node("%Service2Button") as Button).pressed.emit()
+	await _frames(1)
+	_check(brick.dog.damage == damage + 2, "the coach drills the dog you picked")
+	_check((staff_popup.get_node("%Service1Button") as Button).disabled, "one drill a week per dog")
+	(staff_popup.get_node("%CloseButton") as Button).pressed.emit()
+	_check(not staff_popup.visible, "the staff popup closes")
+	(staff_actors[StaffData.Role.COOK].get_node("%HitButton") as Button).pressed.emit()
+	await _frames(1)
+	_check(not (staff_popup.get_node("%DogList") as ItemList).visible, "the cook feeds everyone, no dog to pick")
+	(staff_popup.get_node("%Service1Button") as Button).pressed.emit()
+	_check(_game.get("feast_served") == true, "the cook serves steak night")
+	(staff_popup.get_node("%CloseButton") as Button).pressed.emit()
+	_press("CloseCardButton")
+	_check(not drawer.visible, "the dog card closes")
+	_game.set("money", 1000)
 
 	# Market: buy the first dog on offer.
 	_press("MarketButton")
@@ -141,15 +183,32 @@ func _run() -> void:
 	_press("FightButton")
 	await _frames()
 	_check(current_scene.name == "Arena", "Fight button opens the arena")
+	# The fight is live: nothing is decided until it ends.
+	_check(not bout.is_done(), "the bout is not decided before it is fought")
+	_check(_game.get("money") == money_before, "no money moves before the fight ends")
+	var sim: FightSim = current_scene.get("_sim") as FightSim
+	_check(sim != null and not sim.finished, "the arena runs a live fight")
+	(current_scene.get_node("%PressButton") as Button).button_pressed = true
+	await _frames(2)
+	_check(sim.orders[0] == FightSim.Stance.PRESS, "a shout from the corner reaches the fight")
+	_check(sim.orders[1] == FightSim.Stance.AUTO, "the other corner makes its own calls")
+	# Walk in, face off, then a few seconds of fighting.
+	for n: int in 16:
+		current_scene.call("_process", 0.5)
+	_check(sim.time > 2.0, "the fight runs in real time")
+	_check(sim.finished or not is_equal_approx(sim.x[0], FightSim.START_INSET), "the dogs move around the pit")
+	var left_dog: AnimatedSprite2D = current_scene.get_node("%FighterLeft") as AnimatedSprite2D
+	_check(left_dog.position.x > 100.0, "the fighters are drawn where the fight has them")
+	_press("SkipButton")
+	await _frames(4)
 	_check(bout.is_done(), "the bout is resolved")
 	_check(bout.bet == 50, "the bet was placed")
 	_check(_game.get("money") == money_before + bout.net_money(), "money changes by purse and bet")
 	_check(bout.player_dog.wins + bout.player_dog.losses == record_before + 1, "the dog's record updates")
 	_check(bout.xp_gained > 0, "the dog earns experience")
-	_press("SkipButton")
-	await _frames(4)
+	_check(is_equal_approx(bout.result.duration, sim.time), "the result is the fight that was watched")
 	var result_panel: Control = current_scene.get_node("%ResultPanel") as Control
-	_check(result_panel.visible, "skipping shows the result")
+	_check(result_panel.visible, "the fight ends with the result")
 	_press("BackButton")
 	await _frames()
 	_check(current_scene.name == "FightCard", "arena returns to the fight card")

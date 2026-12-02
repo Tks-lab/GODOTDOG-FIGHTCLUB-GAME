@@ -27,7 +27,7 @@ Status: **in** = in the project. Three packs are on the local disk only and are 
 ## UI (`assets/ui/`)
 | Item | Author | Link | Licence | Attr. | Status |
 |---|---|---|---|---|---|
-| Pixel UI Pack (`kenney_pixel_ui/`, used by `game_theme.tres`) | Kenney | https://kenney.nl/assets/pixel-ui-pack | CC0 | No | in |
+| Pixel UI Pack (`kenney_pixel_ui/`, not used since the interface redesign) | Kenney | https://kenney.nl/assets/pixel-ui-pack | CC0 | No | in |
 | UI Pack (`kenney_ui/`, 1x PNGs only; fonts in `assets/fonts/kenney_future*.ttf`; clicks in `assets/audio/sfx/ui/`) | Kenney | https://kenney.nl/assets/ui-pack | CC0 | No | in |
 
 ## Sprites (`assets/sprites/`)
@@ -63,8 +63,9 @@ Status: **in** = in the project. Three packs are on the local disk only and are 
 | Item | Notes |
 |---|---|
 | Breed sprite sheets and head icons (`assets/sprites/dogs/breeds/`) | Derived from Pixel Dogs by Benvictus with `tools/generate_breed_sprites.gd`; credit Benvictus |
-| Arena, crowd and sewer-wall backdrops (`assets/tiles/backgrounds/arena/`) | Original, drawn by `tools/generate_arena_art.gd` |
-| Event icons (`assets/ui/icons/`) | Original, drawn by `tools/generate_ui_icons.gd` |
+| Arena (round pit with gates and runways, crowd tiers, bookie's box), sewer-wall, club-wall and kennel-yard backdrops (`assets/tiles/backgrounds/arena/`) | Original, drawn by `tools/generate_arena_art.gd` |
+| Staff sprites (`assets/sprites/staff/`) | Derived from Pixel Dogs by Benvictus with `tools/generate_staff_sprites.gd` (hats are original); credit Benvictus |
+| Interface frames, dog stalls, the face-off stage (`assets/ui/club/`) and all icons (`assets/ui/icons/`) | Original, drawn by `tools/generate_ui_art.gd` |
 
 ## Attribution text to put on the in-game credits screen
 The in-game credits screen (`scripts/credits.gd`) must list every attribution-required asset that is in use. In use now: Pixel Dogs (Benvictus), Cyber Tracks (Rusted Studio), crowd sounds (Gregor Quendel), Kenney UI, impact and interface packs, m5x7, dog barks and growls. All are listed on that screen.

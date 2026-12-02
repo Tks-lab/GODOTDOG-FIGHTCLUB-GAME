@@ -1,0 +1,218 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/dog_tile.gd" id="1_tile"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/pen_back.png" id="2_pen"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_trophy.png" id="3_trophy"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_heart.png" id="4_heart"]
+
+[node name="DogTile" type="Button"]
+clip_contents = true
+custom_minimum_size = Vector2(196, 84)
+theme_type_variation = &"TileButton"
+toggle_mode = true
+script = ExtResource("1_tile")
+
+[node name="Stage" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 100.0
+offset_bottom = -4.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Wall" type="ColorRect" parent="Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.133, 0.122, 0.165, 1)
+
+[node name="Back" type="TextureRect" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_right = 96.0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("2_pen")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Stage"]
+unique_name_in_owner = true
+position = Vector2(48, 20)
+scale = Vector2(2, 2)
+
+[node name="PriceChip" type="PanelContainer" parent="Stage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 40.0
+offset_bottom = 16.0
+mouse_filter = 2
+theme_type_variation = &"Chip"
+
+[node name="PriceLabel" type="Label" parent="Stage/PriceChip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ChipLabel"
+text = "$100"
+
+[node name="Info" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 106.0
+offset_top = 3.0
+offset_right = -6.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="NameRow" type="HBoxContainer" parent="Info"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="NameLabel" type="Label" parent="Info/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GoldLabel"
+text = "Name"
+clip_text = true
+
+[node name="LevelChip" type="PanelContainer" parent="Info/NameRow"]
+self_modulate = Color(0.98, 0.784, 0.294, 1)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Chip"
+
+[node name="LevelLabel" type="Label" parent="Info/NameRow/LevelChip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ChipLabel"
+text = "Lv 1"
+
+[node name="BreedLabel" type="Label" parent="Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Breed"
+clip_text = true
+
+[node name="ClassRow" type="HBoxContainer" parent="Info"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ClassChip" type="PanelContainer" parent="Info/ClassRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Chip"
+
+[node name="ClassLabel" type="Label" parent="Info/ClassRow/ClassChip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ChipLabel"
+text = "MW"
+
+[node name="StyleLabel" type="Label" parent="Info/ClassRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Tank"
+clip_text = true
+
+[node name="CondRow" type="HBoxContainer" parent="Info"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="HeartIcon" type="TextureRect" parent="Info/CondRow"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_heart")
+stretch_mode = 3
+
+[node name="CondBar" type="ProgressBar" parent="Info/CondRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"GreenBar"
+step = 1.0
+value = 100.0
+show_percentage = false
+
+[node name="CondLabel" type="Label" parent="Info/CondRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="TagRow" type="HBoxContainer" parent="Info"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="TrophyIcon" type="TextureRect" parent="Info/TagRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_trophy")
+stretch_mode = 3
+
+[node name="TagLabel" type="Label" parent="Info/TagRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "0-0   OVR 50"
+clip_text = true
+
+[node name="EmptyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 106.0
+offset_right = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"DimLabel"
+text = "Empty pen"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PoseTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 3.5
+autostart = true

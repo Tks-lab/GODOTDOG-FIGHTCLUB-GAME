@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StaffData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/staff_data.gd" id="1_staff"]
+[ext_resource type="Texture2D" path="res://assets/sprites/staff/coach.png" id="2_sprites"]
+
+[resource]
+script = ExtResource("1_staff")
+id = &"coach"
+display_name = "Coach Rocco"
+role = 1
+sprites = ExtResource("2_sprites")
+station = Vector2i(566, 252)
+faces_right = false
+greeting = "Pick a dog and pick a drill. They will hate me today and thank me on fight night."
+offer = "One drill a week per dog. The dog comes out stronger and tired."

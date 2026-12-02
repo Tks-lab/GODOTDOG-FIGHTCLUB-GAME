@@ -8,9 +8,8 @@
 script = ExtResource("3_outcome")
 text = "{dog} watches fight night from the kennel, and does not look pleased about it."
 money = 200
-heat = 8.0
 dog_loyalty = -10
-special = 3
+special = 2
 
 [sub_resource type="Resource" id="choice_1"]
 script = ExtResource("2_choice")
@@ -38,7 +37,7 @@ fail_outcome = SubResource("outcome_3")
 [resource]
 script = ExtResource("1_event")
 id = &"bookie_fix"
-category = 1
+category = 0
 title = "Stay home money"
 body = "Sal wants {dog} off this week's card. \"Somebody big has money on the other dogs. Two hundred to keep him home.\""
 choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2")])

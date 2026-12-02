@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="outcome_1"]
 script = ExtResource("3_outcome")
 text = "{dog} leaves with a new collar. The cash box is a lot heavier."
-special = 5
+special = 4
 special_amount = 1.4
 
 [sub_resource type="Resource" id="choice_1"]
@@ -28,7 +28,7 @@ outcome = SubResource("outcome_2")
 [resource]
 script = ExtResource("1_event")
 id = &"rival_offer"
-category = 2
+category = 1
 title = "An offer for {dog}"
 body = "{rival} want {dog} and are not shy about it: ${amount}, cash, today."
 choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2")])

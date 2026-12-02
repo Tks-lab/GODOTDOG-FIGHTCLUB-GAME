@@ -5,23 +5,23 @@ Rules for every session in this project.
 ## The game
 - 2D management/tycoon game inspired by Domina (gladiator school manager), with dogs in an underground fight club.
 - **Theme:** anthropomorphic dog fighters. The dogs are boxers and wrestlers who choose to fight. Cartoon pixel art. **No blood, no gore, no animal cruelty** — injuries are sprains, bruises, black eyes, bandages.
-- **View:** side-view arena, like Domina.
+- **View:** side-view arena, like Domina. The arena is a **round pit** (an ellipse in side view) with a low padded wall, a gate and a runway at each end (blue corner on the left, red on the right), two tiers of crowd and the bookie's box above. Borrow Domina's structure, never its art.
 - **Premise (shown in the intro, `scenes/intro.tscn`):** the year is 2040. The player is **Lova**, who runs a kennel in the underground fight scene. Goal: build the best kennel and win the **Annual Championship** by winning battles, breeding fighters, buying upgrades and earning experience.
-- **Core loop:** kennel management → weekly timer with 1x/2x/4x speed → training, food and vet costs → fight card every 7 days → auto-resolved fights with betting and a crowd-hype meter → random events (bookies, rivals, police heat). Autosave.
+- **Core loop:** kennel management → weekly timer with 1x/2x/4x speed → training, food and vet costs → fight card every 7 days → real-time fights you watch and shout orders into, with betting and a crowd-hype meter → random events (bookies, rivals, kennel life). Autosave.
 
 ## Art rules
 - 32 px sprites. Base resolution 640x360, `viewport` stretch, integer scaling.
 - Nearest-neighbour filtering everywhere (project default is set; never enable filtering or mipmaps on pixel art).
 - Snap to whole pixels. No rotation or non-integer scaling of sprites.
 - Fonts: m5x7 is the project default; use it only at 16, 32 or 48. Pixelify Sans and Kenney Future are available for titles. No antialiasing.
-- UI: everything uses the project theme `assets/ui/game_theme.tres` (Kenney Pixel UI Pack 9-slices). Add new control styles to the theme, not per-node overrides.
+- UI: everything uses the project theme `assets/ui/game_theme.tres` (our own 9-slices in `assets/ui/club/`). Add new control styles to the theme, not per-node overrides. Use its variations instead of colour overrides: panels `HeaderPanel` / `InsetPanel` / `Chip`; buttons `DarkButton` (secondary and toggles) / `TileButton` / `GhostButton` (invisible click area over a sprite); labels `GoldLabel` / `DimLabel` / `GoodLabel` / `BadLabel` / `BlueLabel` / `RedLabel` / `TitleLabel` / `ChipLabel` / `TagLabel` and `GoldTagLabel` (outlined, for name tags over the scenery); bars `GreenBar` / `OrangeBar` / `RedBar` / `BlueBar` / `DayPip` / `FightPip`.
 
 ## Folder layout
 ```
 addons/                 third-party plugins (do not edit)
-assets/sprites/         characters, portraits
+assets/sprites/         characters, portraits; staff/ = generated staff strips
 assets/tiles/           tilesets, backgrounds
-assets/ui/              UI art and themes
+assets/ui/              the theme; club/ = generated frames, stalls and stages; icons/ = generated icons
 assets/audio/sfx/       sound effects
 assets/audio/music/     music
 assets/fonts/           fonts and their licence files
@@ -31,11 +31,12 @@ data/                   custom Resource classes (*.gd)
 data/dogs/              DogData .tres files
 data/breeds/            BreedData .tres files (15 breeds, 3 weight classes)
 data/events/            EventData .tres files (random events; choices and outcomes are sub-resources)
+data/staff/             StaffData .tres files (the vet, the coach and the cook in the yard)
 scenes/                 .tscn files
-scripts/                node scripts, autoloads, pure logic classes (week_clock.gd, economy.gd, dog_progress.gd)
+scripts/                node scripts, autoloads, pure logic classes (week_clock.gd, economy.gd, dog_progress.gd, kennel_care.gd)
 scripts/fight/          pure fight code: fight_sim.gd, fight_rewards.gd, fight_event.gd, fight_result.gd, bout.gd
 scripts/events/         event code: event_picker.gd (pure), event_catalog.gd, active_event.gd
-scripts/ui/             reusable UI scripts (dog_card.gd, stat_bar.gd, event_popup.gd); scenes in scenes/ui/
+scripts/ui/             reusable UI scripts (top_bar.gd, dog_tile.gd, dog_card.gd, tape_row.gd, stat_bar.gd, event_popup.gd, yard_actor.gd, staff_popup.gd); scenes in scenes/ui/
 shaders/                .gdshader files
 tools/                  art and balance pipelines run from the command line (see "Tools")
 docs/                   BREEDS.md (breed research and balance method), screenshots (ignored by Godot)
@@ -73,33 +74,53 @@ When the user says **sort inbox**: unzip everything in `assets/inbox/` (each arc
 
 ## Screens and flow
 main_menu -> intro -> kennel <-> market / breed_guide (random events pop up over the kennel during the week); on day 7: kennel -> fight_card <-> arena -> kennel (next week). Credits from the main menu.
-- `GameState.resolve_bout()` decides and applies a fight (money, record, XP, condition, injuries, heat). `scenes/arena.tscn` only replays the `FightResult` event log; never put game rules in the arena.
-- Show a dog anywhere with the `DogCard` scene (`show_dog` / `show_breed`); get animations from `DogSprites.frames_for(breed)`.
+- Fights are live. `GameState.start_bout(bout)` returns a running `FightSim`; `scenes/arena.tscn` steps it every frame and draws it; `GameState.finish_bout(bout, result)` applies the outcome (money, record, XP, condition, injuries) when it ends. `resolve_bout()` does all of it at once without the arena (tests, skipped bouts). Never put game rules in the arena. See "Fights".
+- Every management screen starts with the `TopBar` scene (set `title`); it shows dogs, cash, the date and the week tracker by itself.
+- Show a dog in full with the `DogCard` scene (`show_dog` / `show_breed`) and in a list with `DogTile` (`show_dog(dog, status, price, affordable)` / `show_empty(text)`; it is a toggle button, the screen decides which one is pressed). Get animations from `DogSprites.frames_for(breed)`.
+- **The kennel is a live yard, not a list.** `scenes/kennel.tscn` shows `kennel_yard.png` with one `YardActor` (`scenes/ui/yard_actor.tscn`) per owned dog, wandering three floor lanes, and one per member of staff at their station. `scripts/kennel.gd` adds and removes actors on `dogs_changed`; never go back to pens or a table. Clicking a dog opens its `DogCard` with Pet and Treat; clicking staff opens `StaffPopup` (`scenes/ui/staff_popup.tscn`).
 - Sound goes through the `Audio` autoload (`play`, `play_music`, `play_ambience`). Every button clicks automatically.
+
+## Fights
+- `FightSim` (pure, `scripts/fight/fight_sim.gd`) is a **real-time** sim in fixed 0.05 s ticks: two dogs on a strip of floor close in, wind up, bite, dodge, block, get knocked back, back off to breathe, go down and get up. One fight lasts until a knockout or the 60-second bell (then the judges decide). There are no rounds.
+- The same seed gives the same fight at any frame rate: `advance(delta)` runs whole ticks and returns each `FightEvent` once; `run_to_end()` finishes it; `FightSim.simulate(a, b, rng)` is the instant version the bookie and the balance tool use.
+- The arena reads `x` / `drawn_x(i)`, `state`, `stance`, `hp`, `energy`, `hype`, `seconds_left()` to draw, and plays sounds, numbers and commentary from the events. Screen x is `FLOOR_LEFT + sim x`.
+- **Corner shouts:** `sim.order(index, stance)` with `Stance.PRESS` / `STEADY` / `GUARD` (`AUTO` = the dog decides). A dog obeys after a delay set by its loyalty (`OBEY_SLOWEST` to `OBEY_FASTEST`). Only the player's dog (index 0, always on the left) gets orders.
+- A fight in the arena goes: walk in through the gates → bark → bell → fight → winner cheers → result panel. Skip ends it at once with the same rules.
+- After any change to `FightSim`: run `tools/fight_stats.gd` (aim for fights of about 30 seconds, roughly three bites in four landing), then `tools/balance_breeds.gd -- --apply`, then the tests.
+
+## Care and staff
+- Rules and prices are in the pure class `KennelCare` (tests in `tests/test_kennel_care.gd`): pat (free, loyalty), treat, vet check-up (injuries and condition), coach drill (one stat up, condition down), steak night (all dogs).
+- `GameState` rations them: `pet_dog` / `give_treat` once a dog a day (reset in `_pay_for_day()`), `checkup_dog` / `train_dog(dog, stat)` once a dog a week and `serve_feast` once a week (reset in `_reset_week_effects()`). Each has a `can_*` twin; UI greys buttons with those. `dog_cared(dog, care)` drives the emotes in the yard.
+- Staff are `StaffData` resources in `data/staff/` (role, station, greeting), listed in `StaffCatalog.STAFF_PATHS`. They are dogs in hats: `tools/generate_staff_sprites.gd` builds their strips from breed sheets. To add one: a row in that tool's `STAFF` table, a `.tres`, a path in the catalog, and a role branch in `staff_popup.gd`.
+- Scripts run with `-s` (smoke test, screenshots) load before the autoloads exist, so they cannot name `StaffPopup` as a type (its script connects to `GameState` signals and fails to compile there). Type that node as `Control` and reach its parts with `get_node`.
 
 ## Random events
 - An event is an `EventData` resource in `data/events/` with two or three `EventChoice`s, each leading to an `EventOutcome` (and a `fail_outcome` when it is a gamble). To add one: write the `.tres`, add its path to `EventCatalog.EVENT_PATHS`, run the tests.
 - Text can use `{dog}`, `{breed}`, `{rival}` and `{amount}`. Set `needs_dog` / `needs_rival` / `needs_kennel_space` to match.
-- `EventPicker` (pure) decides which event fits: heat, week, money, kennel size, no repeats within 6 events. Police events get likelier as heat rises. At most 2 events a week, never on fight day.
+- `EventPicker` (pure) decides which event fits: week, money, kennel size, no repeats within 6 events. At most 2 events a week, never on fight day.
 - `GameState` owns the flow: `event_triggered` pauses the clock, `choose_event_option(i)` applies the outcome, `close_event()` resumes. The popup (`scenes/ui/event_popup.tscn`) only shows it.
-- Outcomes that last the week (`odds_boost`, `benched_dogs`, `grudges`, `fight_night_cancelled`) reset in `finish_fight_card()`. Heat of 90 or more forces the `police_shutdown` event.
+- Outcomes that last the week (`odds_boost`, `benched_dogs`, `grudges`) reset in `finish_fight_card()`.
 - Tests switch events off with `GameState.events_enabled = false` and call `GameState.trigger_event(id)` when they want one.
-- Tone: cartoon and dry. Bribes, fines, grudges and vet visits; nobody gets hurt on purpose.
+- Tone: cartoon and dry. Tips, loans, grudges and vet visits; nobody gets hurt on purpose.
+- There is **no police or heat system**. It was removed on request (2 Dec 2026); do not add police events, a heat meter or arena shutdowns back.
 
 ## Tools
 Run with `godot --headless --path . -s tools/<name>.gd`, then `--import`:
 - `generate_breed_sprites.gd` builds the 15 breed sprite sheets and head icons from the Pixel Dogs pack by Benvictus. Edit its `BREEDS` table to change a breed's look.
-- `generate_arena_art.gd` draws the arena, crowd and sewer-wall backdrops. All backdrop art is procedural; change it there, not by hand.
+- `generate_arena_art.gd` draws the arena (the wall with the bookie's box and corner banners, two crowd rows and the tier between them, the round pit with its gates and runways, and the front half of the pit wall that goes over the fighters), the sewer-wall and club-wall (menu and intro) backdrops, and the kennel yard with its vet corner, pens, kitchen and gym. All backdrop art is procedural; change it there, not by hand. The pit is sized around the fighters' floor line in `scripts/arena.gd` (`FEET_Y`, `FLOOR_LEFT`) and `FightSim.FLOOR_WIDTH`; keep them in step.
+- `generate_staff_sprites.gd` puts hats on three breed sheets to make the staff. Run it after `generate_breed_sprites.gd`.
 - `balance_breeds.gd` (add `-- --apply` to save) levels win rates inside each weight class. Run it after any change to `FightSim` or to breed stats.
-- `fight_stats.gd` reports knockout share, fight length and hype.
-- `generate_ui_icons.gd` draws the event icons in `assets/ui/icons/`.
+- `fight_stats.gd` reports knockout share, fight length in seconds, bites per fight and how many land, knockdowns and hype.
+- `generate_ui_art.gd` draws the whole interface: theme 9-slices, dog stalls and the face-off stage (a round pit, like the arena) in `assets/ui/club/`, event and HUD icons in `assets/ui/icons/`.
 
 ## Art direction
-- Palette: near-black purple walls (#191720 to #332f3f), steel-grey panels, gold (#fac84b) for titles and anything important, red/white/blue for the ring, green for money.
-- Dogs are always shown at 2x (3x on the main menu) with paws on a floor line; never float a dog sprite.
+- Palette: near-black purple walls (#191720 to #332f3f), dark panels (#23212d) with a bevelled edge and gold rivets, gold (#fac84b) for titles and anything important, blue and red for the two corners of the pit, green for money.
+- No screen should look like a spreadsheet. Show dogs as animated sprites in a scene (the yard, a stall, the pit), not as table rows; give every number an icon or a bar; fill spare space with scenery, not blank panel.
+- The gold button is for the one main action on a screen (New Game, Market, Buy, FIGHT!); everything else is a `DarkButton`.
+- Dogs are always shown at 2x (3x on the main menu and in the intro) with paws on a floor line; never float a dog sprite.
 - New backdrops come from `generate_arena_art.gd` so everything stays in one palette. Third-party tilesets in `assets/tiles/` are top-down and are not used in the side-view screens.
 
 ## Build order
 data → kennel UI → week loop → fight sim → fight visuals → events → save/load.
 
-Done so far: `DogData`, `GameState`, main menu, kennel table, week loop (`WeekClock`, `Economy`, pause/1x/2x/4x, daily food and weekly upkeep, placeholder fight-card popup on day 7). Intro screen (menu → intro → kennel). 15 breeds with weight classes, per-breed sprites and a breed guide. Fight sim with styles, balanced by simulation. Fight night (card, betting, animated arena, hype, purses, XP and levels, injuries). Market (buy and sell, weekly stock, kennel capacity 6). Music and sound. Credits screen. Random events (14 events: police, bookie, rival kennels, kennel life; heat now matters). Next: save/load with autosave. Still to design: kennel upgrades, breeding, training choices, the Annual Championship.
+Done so far: `DogData`, `GameState`, main menu, kennel table, week loop (`WeekClock`, `Economy`, pause/1x/2x/4x, daily food and weekly upkeep, placeholder fight-card popup on day 7). Intro screen (menu → intro → kennel). 15 breeds with weight classes, per-breed sprites and a breed guide. Fight sim with styles, balanced by simulation. Fight night (card, betting, animated arena, hype, purses, XP and levels, injuries). Market (buy and sell, weekly stock, kennel capacity 6). Music and sound. Credits screen. Random events (11 events: bookie, rival kennels, kennel life). Interface redesign (dark club theme, generated art). Round arena pit. Live kennel yard with staff (vet, coach, cook) and care (pat, treat, check-up, drills, steak night). Real-time fights (live `FightSim`, walk-in through the gates, corner shouts, 60-second bell). Next: save/load with autosave. Still to design: kennel upgrades, breeding, hiring and levelling staff, the Annual Championship.

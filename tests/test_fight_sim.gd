@@ -31,6 +31,14 @@ func _win_rate(a: DogData, b: DogData) -> float:
 	return wins / float(SAMPLES)
 
 
+func _count(result: FightResult, kind: FightEvent.Kind) -> int:
+	var count: int = 0
+	for event: FightEvent in result.events:
+		if event.kind == kind:
+			count += 1
+	return count
+
+
 func test_same_seed_gives_the_same_fight() -> void:
 	var a: DogData = _make_dog(90, 60, 60, 60)
 	var b: DogData = _make_dog(90, 60, 60, 60)
@@ -43,13 +51,37 @@ func test_same_seed_gives_the_same_fight() -> void:
 	assert_eq(first.winner, second.winner)
 	assert_eq(first.events.size(), second.events.size())
 	assert_eq(first.final_hp, second.final_hp)
+	assert_eq(first.duration, second.duration)
+
+
+func test_a_watched_fight_ends_like_an_instant_one() -> void:
+	var a: DogData = _make_dog(90, 60, 60, 60)
+	var b: DogData = _make_dog(95, 55, 70, 70, DogData.Archetype.SPEEDSTER)
+	var rng_a: RandomNumberGenerator = RandomNumberGenerator.new()
+	var rng_b: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng_a.seed = 7
+	rng_b.seed = 7
+	var instant: FightResult = FightSim.simulate(a, b, rng_a)
+	var live: FightSim = FightSim.start(a, b, rng_b)
+	var seen: int = 0
+	var frames: int = 0
+	# Uneven frame times, like a real screen.
+	while not live.finished and frames < 100000:
+		seen += live.advance(0.013 if frames % 3 == 0 else 0.021).size()
+		frames += 1
+	assert_true(live.finished)
+	assert_eq(live.result.winner, instant.winner)
+	assert_eq(live.result.final_hp, instant.final_hp)
+	assert_eq(live.result.duration, instant.duration)
+	assert_eq(seen, instant.events.size(), "every event is handed out exactly once")
+	assert_eq(live.advance(1.0).size(), 0, "a finished fight has nothing more to say")
 
 
 func test_result_is_consistent() -> void:
 	for n: int in 50:
 		var result: FightResult = FightSim.simulate(_make_dog(90, 60, 60, 60), _make_dog(85, 55, 70, 75), _rng)
 		assert_between(result.winner, 0, 1)
-		assert_between(result.rounds, 1, FightSim.ROUNDS)
+		assert_between(result.duration, FightSim.TICK, FightSim.FIGHT_SECONDS + FightSim.TICK)
 		assert_between(result.hype, 0.0, FightSim.HYPE_MAX)
 		if result.knockout:
 			assert_eq(result.final_hp[result.loser()], 0, "a knocked-out dog has no HP left")
@@ -59,12 +91,13 @@ func test_result_is_consistent() -> void:
 		var last: FightEvent = result.events.back()
 		assert_true(last.kind == FightEvent.Kind.KNOCKOUT or last.kind == FightEvent.Kind.DECISION, "fight ends with a verdict")
 		assert_eq(last.actor, result.winner)
-		assert_eq(result.events.front().kind, FightEvent.Kind.ROUND_START)
+		assert_eq(result.events.front().kind, FightEvent.Kind.START)
 
 
-func test_event_log_tracks_hp() -> void:
+func test_event_log_tracks_hp_and_time() -> void:
 	var result: FightResult = FightSim.simulate(_make_dog(90, 60, 60, 60), _make_dog(90, 60, 60, 60), _rng)
 	var hp: Array[int] = result.start_hp.duplicate()
+	var clock: float = 0.0
 	for event: FightEvent in result.events:
 		if event.kind == FightEvent.Kind.ATTACK and event.outcome != FightEvent.Outcome.MISS:
 			hp[event.target()] = maxi(0, hp[event.target()] - event.damage)
@@ -72,6 +105,40 @@ func test_event_log_tracks_hp() -> void:
 		elif event.kind == FightEvent.Kind.SECOND_WIND:
 			hp[event.actor] = event.hp[event.actor]
 		assert_eq(event.hp, hp, "event HP matches the running total")
+		assert_gte(event.time, clock, "events come in order")
+		clock = event.time
+
+
+func test_fighters_stay_on_the_floor_and_never_swap_sides() -> void:
+	for n: int in 20:
+		var sim: FightSim = FightSim.start(_make_dog(90, 70, 60, 80), _make_dog(110, 60, 60, 50), _rng)
+		while not sim.finished:
+			sim.advance(FightSim.TICK)
+			assert_gte(sim.x[0], 0.0)
+			assert_lte(sim.x[1], FightSim.FLOOR_WIDTH)
+			assert_gte(sim.x[1] - sim.x[0], FightSim.MIN_GAP - 0.01, "the dogs keep a nose apart")
+			if sim.x[0] < 0.0 or sim.x[1] > FightSim.FLOOR_WIDTH or sim.x[1] - sim.x[0] < FightSim.MIN_GAP - 0.01:
+				return
+
+
+func test_dogs_move_and_tire_during_a_fight() -> void:
+	var sim: FightSim = FightSim.start(_make_dog(140, 40, 40, 60), _make_dog(140, 40, 40, 60), _rng)
+	var start_gap: float = sim.x[1] - sim.x[0]
+	var closest: float = start_gap
+	var lowest_energy: float = FightSim.ENERGY_MAX
+	while not sim.finished:
+		sim.advance(FightSim.TICK)
+		closest = minf(closest, sim.x[1] - sim.x[0])
+		lowest_energy = minf(lowest_energy, minf(sim.energy[0], sim.energy[1]))
+	assert_lt(closest, FightSim.REACH, "the dogs close in to bite")
+	assert_lt(lowest_energy, 50.0, "a long fight wears the dogs out")
+
+
+func test_the_bell_ends_a_fight_nobody_can_finish() -> void:
+	var result: FightResult = FightSim.simulate(_make_dog(200, 5, 60, 60), _make_dog(200, 5, 60, 60), _rng)
+	assert_false(result.knockout)
+	assert_almost_eq(result.duration, FightSim.FIGHT_SECONDS, FightSim.TICK)
+	assert_eq(result.events.back().kind, FightEvent.Kind.DECISION)
 
 
 func test_even_dogs_split_their_fights() -> void:
@@ -125,12 +192,55 @@ func test_loyal_dog_can_get_back_up() -> void:
 	loyal.loyalty = 100
 	var rallies: int = 0
 	for n: int in 100:
-		for event: FightEvent in FightSim.simulate(loyal, _make_dog(110, 80, 60, 70), _rng).events:
-			if event.kind == FightEvent.Kind.SECOND_WIND:
+		var result: FightResult = FightSim.simulate(loyal, _make_dog(110, 80, 60, 70), _rng)
+		var down: bool = false
+		for event: FightEvent in result.events:
+			if event.kind == FightEvent.Kind.KNOCKDOWN:
+				down = true
+				assert_eq(event.actor, 0)
+				assert_eq(event.hp[0], 0)
+			elif event.kind == FightEvent.Kind.SECOND_WIND:
 				rallies += 1
+				assert_true(down, "a dog goes down before it gets back up")
 				assert_eq(event.actor, 0)
 				assert_gt(event.hp[0], 0)
+		assert_lte(_count(result, FightEvent.Kind.KNOCKDOWN), 1, "a dog gets up once at most")
 	assert_gt(rallies, 0, "a loyal dog sometimes gets a second wind")
+
+
+func _bites_under_order(stance: FightSim.Stance) -> int:
+	var bites: int = 0
+	for n: int in 40:
+		var sim: FightSim = FightSim.start(_make_dog(200, 20, 80, 60), _make_dog(200, 20, 80, 60), _rng)
+		sim.order(0, stance)
+		sim.run_to_end()
+		for event: FightEvent in sim.result.events:
+			if event.kind == FightEvent.Kind.ATTACK and event.actor == 0:
+				bites += 1
+	return bites
+
+
+func test_corner_orders_change_how_a_dog_fights() -> void:
+	var pressing: int = _bites_under_order(FightSim.Stance.PRESS)
+	var guarding: int = _bites_under_order(FightSim.Stance.GUARD)
+	assert_gt(float(pressing), guarding * 1.3, "a dog told to press bites far more than one told to cover up")
+
+
+func test_a_loyal_dog_listens_sooner() -> void:
+	var loyal: DogData = _make_dog(90, 60, 60, 60)
+	loyal.loyalty = 100
+	var stubborn: DogData = _make_dog(90, 60, 60, 60)
+	stubborn.loyalty = 0
+	var sim: FightSim = FightSim.start(loyal, stubborn, _rng)
+	sim.order(0, FightSim.Stance.GUARD)
+	sim.order(1, FightSim.Stance.GUARD)
+	assert_almost_eq(sim.obey_delay(0), FightSim.OBEY_FASTEST, 0.001)
+	assert_almost_eq(sim.obey_delay(1), FightSim.OBEY_SLOWEST, 0.001)
+	sim.advance(FightSim.OBEY_FASTEST + FightSim.TICK * 2.0)
+	assert_eq(sim.stance[0], FightSim.Stance.GUARD, "the loyal dog is already covering up")
+	assert_ne(sim.stance[1], FightSim.Stance.GUARD, "the stubborn one has not heard yet")
+	sim.advance(FightSim.OBEY_SLOWEST)
+	assert_eq(sim.stance[1], FightSim.Stance.GUARD)
 
 
 func test_purse_grows_with_class_and_hype() -> void:

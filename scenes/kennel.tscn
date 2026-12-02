@@ -1,10 +1,16 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=12 format=3]
 
-[ext_resource type="Script" path="res://scripts/kennel.gd" id="1_kennel"]
-[ext_resource type="PackedScene" path="res://scenes/ui/event_popup.tscn" id="4_event"]
-[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/sewer_wall.png" id="2_wall"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dog_card.tscn" id="3_card"]
-
+[ext_resource type="Script" path="res://scripts/kennel.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/kennel_yard.png" id="yard"]
+[ext_resource type="PackedScene" path="res://scenes/ui/top_bar.tscn" id="top_bar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dog_card.tscn" id="card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/staff_popup.tscn" id="staff"]
+[ext_resource type="PackedScene" path="res://scenes/ui/event_popup.tscn" id="event"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/trophy_big.png" id="trophy"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_bone.png" id="icon_bone"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_cross.png" id="icon_cross"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_glove.png" id="icon_glove"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_heart.png" id="icon_heart"]
 [node name="Kennel" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -12,7 +18,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_kennel")
+script = ExtResource("script")
 
 [node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
@@ -22,7 +28,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_wall")
+texture = ExtResource("yard")
+
+[node name="Yard" type="Node2D" parent="."]
+unique_name_in_owner = true
+y_sort_enabled = true
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -31,6 +41,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
@@ -38,109 +49,167 @@ theme_override_constants/margin_bottom = 6
 
 [node name="Layout" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="HeaderPanel" type="PanelContainer" parent="Margin/Layout"]
+[node name="TopBar" parent="Margin/Layout" instance=ExtResource("top_bar")]
 layout_mode = 2
-
-[node name="Header" type="HBoxContainer" parent="Margin/Layout/HeaderPanel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Title" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
-text = "LOVA'S KENNEL"
-
-[node name="MoneyLabel" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.56, 0.85, 0.54, 1)
-text = "$0"
-
-[node name="DateLabel" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "2040  Week 1  Day 1/7"
-
-[node name="DayProgress" type="ProgressBar" parent="Margin/Layout/HeaderPanel/Header"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 10)
-layout_mode = 2
-size_flags_vertical = 4
-max_value = 1.0
-step = 0.0
-show_percentage = false
-
-[node name="HeatLabel" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.55, 0.45, 1)
-text = "Heat 0%"
+title = "LOVA'S KENNEL"
 
 [node name="Body" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Roster" type="VBoxContainer" parent="Margin/Layout/Body"]
+[node name="Side" type="VBoxContainer" parent="Margin/Layout/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 2
+mouse_filter = 2
 
-[node name="DogTable" type="Tree" parent="Margin/Layout/Body/Roster"]
+[node name="CostPanel" type="PanelContainer" parent="Margin/Layout/Body/Side"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"InsetPanel"
+
+[node name="Costs" type="HBoxContainer" parent="Margin/Layout/Body/Side/CostPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="FoodIcon" type="TextureRect" parent="Margin/Layout/Body/Side/CostPanel/Costs"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("icon_bone")
+stretch_mode = 3
+
+[node name="FoodLabel" type="Label" parent="Margin/Layout/Body/Side/CostPanel/Costs"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Food $0/day"
+
+[node name="UpkeepIcon" type="TextureRect" parent="Margin/Layout/Body/Side/CostPanel/Costs"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("icon_cross")
+stretch_mode = 3
+
+[node name="UpkeepLabel" type="Label" parent="Margin/Layout/Body/Side/CostPanel/Costs"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Training + vet $0/week"
+
+[node name="FightIcon" type="TextureRect" parent="Margin/Layout/Body/Side/CostPanel/Costs"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("icon_glove")
+stretch_mode = 3
+
+[node name="FightLabel" type="Label" parent="Margin/Layout/Body/Side/CostPanel/Costs"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+text = "Fight night in 6 days"
+
+[node name="Drawer" type="VBoxContainer" parent="Margin/Layout/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="DogCard" parent="Margin/Layout/Body/Drawer" instance=ExtResource("card")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-select_mode = 1
 
-[node name="CostLabel" type="Label" parent="Margin/Layout/Body/Roster"]
+[node name="CarePanel" type="PanelContainer" parent="Margin/Layout/Body/Drawer"]
+layout_mode = 2
+
+[node name="Care" type="VBoxContainer" parent="Margin/Layout/Body/Drawer/CarePanel"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/Layout/Body/Drawer/CarePanel/Care"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="PetButton" type="Button" parent="Margin/Layout/Body/Drawer/CarePanel/Care/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.74, 0.72, 0.8, 1)
-text = "Kennel 0/6    Food $0/day    Training + vet $0/week"
+theme_type_variation = &"DarkButton"
+size_flags_horizontal = 3
+icon = ExtResource("icon_heart")
+text = "Pet"
+
+[node name="TreatButton" type="Button" parent="Margin/Layout/Body/Drawer/CarePanel/Care/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DarkButton"
+size_flags_horizontal = 3
+icon = ExtResource("icon_bone")
+text = "Treat $8"
+
+[node name="CloseCardButton" type="Button" parent="Margin/Layout/Body/Drawer/CarePanel/Care/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DarkButton"
+text = "Close"
+
+[node name="CareLabel" type="Label" parent="Margin/Layout/Body/Drawer/CarePanel/Care"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
 clip_text = true
-
-[node name="DogCard" parent="Margin/Layout/Body" instance=ExtResource("3_card")]
-unique_name_in_owner = true
-layout_mode = 2
+text = ""
 
 [node name="Footer" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="PauseButton" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 toggle_mode = true
 text = "Pause"
 
 [node name="Speed1Button" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 toggle_mode = true
 text = "1x"
 
 [node name="Speed2Button" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 toggle_mode = true
 text = "2x"
 
 [node name="Speed4Button" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 toggle_mode = true
 text = "4x"
 
-[node name="LogLabel" type="Label" parent="Margin/Layout/Footer"]
-unique_name_in_owner = true
+[node name="LogPanel" type="PanelContainer" parent="Margin/Layout/Footer"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = ""
+theme_type_variation = &"InsetPanel"
+
+[node name="LogLabel" type="Label" parent="Margin/Layout/Footer/LogPanel"]
+unique_name_in_owner = true
+layout_mode = 2
 horizontal_alignment = 1
 clip_text = true
+text = ""
 
 [node name="MarketButton" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
@@ -150,14 +219,21 @@ text = "Market"
 [node name="BreedsButton" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 text = "Breeds"
 
 [node name="BackButton" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 text = "Menu"
 
-[node name="EventPopup" parent="." instance=ExtResource("4_event")]
+[node name="StaffPopup" parent="." instance=ExtResource("staff")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="EventPopup" parent="." instance=ExtResource("event")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -171,7 +247,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.65)
+color = Color(0, 0, 0, 0.7)
 
 [node name="Center" type="CenterContainer" parent="FightCardPopup"]
 layout_mode = 1
@@ -182,25 +258,32 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="FightCardPopup/Center"]
-custom_minimum_size = Vector2(260, 0)
+custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 
 [node name="Content" type="VBoxContainer" parent="FightCardPopup/Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
+
+[node name="Trophy" type="TextureRect" parent="FightCardPopup/Center/Panel/Content"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("trophy")
+stretch_mode = 3
 
 [node name="Title" type="Label" parent="FightCardPopup/Center/Panel/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
-theme_override_font_sizes/font_size = 32
-text = "FIGHT NIGHT"
+theme_type_variation = &"TitleLabel"
 horizontal_alignment = 1
+text = "FIGHT NIGHT"
 
 [node name="FightCardLabel" type="Label" parent="FightCardPopup/Center/Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Week 1 fight card"
 horizontal_alignment = 1
+text = "Week 1 fight card"
 
 [node name="ContinueButton" type="Button" parent="FightCardPopup/Center/Panel/Content"]
 unique_name_in_owner = true

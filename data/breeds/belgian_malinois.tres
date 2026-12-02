@@ -22,6 +22,6 @@ top_speed_kmh = 48
 endurance = 5
 build = 1
 base_hp = 72
-base_damage = 45
+base_damage = 43
 base_stamina = 87
 base_speed = 83

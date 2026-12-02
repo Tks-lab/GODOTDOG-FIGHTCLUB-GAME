@@ -14,6 +14,8 @@ var purse_multiplier: float = 1.0
 var player_dog: DogData
 var bet: int = 0
 var odds: float = 2.0
+## The bookie's price for each of the player's dogs that has been looked at.
+var odds_by_dog: Dictionary[DogData, float] = {}
 var result: FightResult
 ## Money and experience from the fight, set when it is resolved.
 var purse_won: int = 0

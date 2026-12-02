@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StaffData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/staff_data.gd" id="1_staff"]
+[ext_resource type="Texture2D" path="res://assets/sprites/staff/doc.png" id="2_sprites"]
+
+[resource]
+script = ExtResource("1_staff")
+id = &"doc"
+display_name = "Doc Mabel"
+role = 0
+sprites = ExtResource("2_sprites")
+station = Vector2i(78, 252)
+faces_right = true
+greeting = "Who is limping today? Put them on the table, I have seen worse."
+offer = "A check-up treats injuries and brings condition up by 30."

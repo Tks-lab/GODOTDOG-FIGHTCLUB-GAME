@@ -6,7 +6,6 @@ signal money_changed(new_amount: int)
 signal date_changed(new_week: int, new_day: int)
 signal speed_changed(new_speed: int)
 signal paused_changed(is_paused: bool)
-signal police_heat_changed(new_heat: float)
 signal dogs_changed
 signal market_changed
 ## A day ended and food was paid for.
@@ -16,6 +15,8 @@ signal fight_card_due(card_week: int)
 ## A new week began and last week's training and vet bills were paid.
 signal week_started(upkeep_cost: int)
 ## A random event interrupted the week. The clock is paused until close_event().
+## A dog was looked after in the yard: &"pet", &"treat", &"checkup", &"training" or &"feast".
+signal dog_cared(dog: DogData, care: StringName)
 signal event_triggered(active: ActiveEvent)
 ## The player chose; `active.result` holds what happened.
 signal event_resolved(active: ActiveEvent)
@@ -26,7 +27,6 @@ const WEEKS_PER_YEAR: int = 52
 const STARTING_MONEY: int = 1000
 const DAYS_PER_WEEK: int = WeekClock.DAYS_PER_WEEK
 const SPEEDS: Array[int] = WeekClock.SPEEDS
-const HEAT_MAX: float = 100.0
 const STARTER_DOG_PATHS: Array[String] = [
 	"res://data/dogs/brick.tres",
 	"res://data/dogs/snapper.tres",
@@ -42,13 +42,8 @@ const MAX_BOUTS: int = 3
 ## Condition a dog needs to be allowed to fight.
 const MIN_FIGHT_CONDITION: int = 40
 const DAILY_RECOVERY: int = 4
-const HEAT_PER_FIGHT: float = 2.0
-const HEAT_PER_BET_DOLLAR: float = 0.01
-const HEAT_COOLDOWN_PER_DAY: float = 0.5
 ## Rival dogs gain a level every this many weeks.
 const WEEKS_PER_RIVAL_LEVEL: int = 3
-## At this much heat the police shut the arena.
-const SHUTDOWN_HEAT: float = 90.0
 const GRUDGE_PURSE_MULTIPLIER: float = 2.0
 ## A grudge opponent is this many levels above the usual rivals.
 const GRUDGE_LEVEL_BONUS: int = 1
@@ -93,12 +88,6 @@ var paused: bool:
 		clock.paused = value
 		paused_changed.emit(clock.paused)
 
-## 0-100. High heat brings police events.
-var police_heat: float = 0.0:
-	set(value):
-		police_heat = clampf(value, 0.0, HEAT_MAX)
-		police_heat_changed.emit(police_heat)
-
 var owned_dogs: Array[DogData] = []
 ## Dogs for sale this week.
 var market_stock: Array[DogData] = []
@@ -119,10 +108,16 @@ var odds_boost: float = 1.0
 var benched_dogs: Array[DogData] = []
 ## Owed to the bookie after fight night.
 var debt_due: int = 0
-## The police shut the arena: no bouts this week.
-var fight_night_cancelled: bool = false
 ## Accepted challenges, turned into bouts on fight day.
 var grudges: Array[ActiveEvent] = []
+
+## Care given in the yard. A pat and a treat are once a dog a day; the vet, the coach
+## and steak night are once a week.
+var petted_today: Array[DogData] = []
+var treated_today: Array[DogData] = []
+var checked_this_week: Array[DogData] = []
+var trained_this_week: Array[DogData] = []
+var feast_served: bool = false
 
 var _fight_card_announced: bool = false
 var _resume_after_event: bool = false
@@ -150,9 +145,9 @@ func new_game(seed_value: int = -1) -> void:
 	pending_event = null
 	recent_event_ids.clear()
 	debt_due = 0
+	_reset_day_effects()
 	_reset_week_effects()
 	money = STARTING_MONEY
-	police_heat = 0.0
 	owned_dogs.clear()
 	for path: String in STARTER_DOG_PATHS:
 		var dog: DogData = load(path) as DogData
@@ -308,16 +303,38 @@ func can_fight(dog: DogData, bout: Bout) -> bool:
 func enter_bout(bout: Bout, dog: DogData, bet: int) -> void:
 	bout.player_dog = dog
 	bout.bet = clampi(bet, 0, maxi(money, 0))
-	bout.odds = FightRewards.odds_for(FightRewards.estimate_win_chance(dog, bout.opponent, rng))
-	bout.odds = snappedf(bout.odds * odds_boost, 0.05)
+	# The bookie prices each dog once, so the odds do not wobble when you look again.
+	if not bout.odds_by_dog.has(dog):
+		bout.odds_by_dog[dog] = FightRewards.odds_for(FightRewards.estimate_win_chance(dog, bout.opponent, rng))
+	bout.odds = snappedf(bout.odds_by_dog[dog] * odds_boost, 0.05)
 
 
-## Runs the fight and applies every consequence. The arena only replays the result.
-func resolve_bout(bout: Bout) -> FightResult:
+## Puts the bout's two dogs on the floor and returns the live fight. The arena steps
+## it and draws it; nothing is won or lost until finish_bout().
+func start_bout(bout: Bout) -> FightSim:
 	if bout.is_done() or bout.player_dog == null:
+		return null
+	# Its own RNG, so the fight does not depend on what else happens while it is watched.
+	var fight_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	fight_rng.seed = rng.randi()
+	return FightSim.start(bout.player_dog, bout.opponent, fight_rng)
+
+
+## Decides a bout on the spot, without watching it.
+func resolve_bout(bout: Bout) -> FightResult:
+	var sim: FightSim = start_bout(bout)
+	if sim == null:
 		return bout.result
+	sim.run_to_end()
+	finish_bout(bout, sim.result)
+	return bout.result
+
+
+## Applies every consequence of a finished fight: money, record, XP, condition, injuries.
+func finish_bout(bout: Bout, result: FightResult) -> void:
+	if bout.is_done() or bout.player_dog == null or result == null:
+		return
 	var dog: DogData = bout.player_dog
-	var result: FightResult = FightSim.simulate(dog, bout.opponent, rng)
 	bout.result = result
 	var won: bool = result.winner == 0
 	bout.purse_won = roundi(FightRewards.purse(bout.weight_class, won, result.hype) * bout.purse_multiplier)
@@ -335,9 +352,7 @@ func resolve_bout(bout: Bout) -> FightResult:
 	if bout.injury != "" and not bout.injury in dog.injuries:
 		dog.injuries.append(bout.injury)
 	dog.value = maxi(50, dog.value + (30 if won else -15))
-	police_heat += HEAT_PER_FIGHT + bout.bet * HEAT_PER_BET_DOLLAR
 	dogs_changed.emit()
-	return result
 
 
 func bouts_left() -> int:
@@ -399,9 +414,6 @@ func close_event() -> void:
 func _maybe_trigger_event(days_passed: int) -> void:
 	if not events_enabled or pending_event != null:
 		return
-	if police_heat >= SHUTDOWN_HEAT and not fight_night_cancelled:
-		_start_event(EventCatalog.by_id(EventCatalog.SHUTDOWN_EVENT))
-		return
 	if events_this_week >= EventPicker.MAX_PER_WEEK:
 		return
 	for i: int in days_passed:
@@ -409,7 +421,6 @@ func _maybe_trigger_event(days_passed: int) -> void:
 			continue
 		var context: EventPicker.Context = EventPicker.Context.new()
 		context.week = week
-		context.heat = police_heat
 		context.money = money
 		context.dog_count = owned_dogs.size()
 		context.kennel_capacity = KENNEL_CAPACITY
@@ -451,7 +462,6 @@ func _start_event(event: EventData) -> ActiveEvent:
 
 func _apply_outcome(active: ActiveEvent, outcome: EventOutcome) -> void:
 	money += outcome.money
-	police_heat += outcome.heat
 	var dog: DogData = active.dog
 	if dog != null:
 		dog.health = clampi(dog.health + outcome.dog_health, FightRewards.CONDITION_FLOOR, 100)
@@ -467,8 +477,6 @@ func _apply_outcome(active: ActiveEvent, outcome: EventOutcome) -> void:
 		for each: DogData in owned_dogs:
 			each.health = clampi(each.health + outcome.all_dogs_health, FightRewards.CONDITION_FLOOR, 100)
 	match outcome.special:
-		EventOutcome.Special.CANCEL_FIGHT_NIGHT:
-			fight_night_cancelled = true
 		EventOutcome.Special.ODDS_BOOST:
 			odds_boost = maxf(odds_boost, outcome.special_amount)
 		EventOutcome.Special.BENCH_DOG:
@@ -493,8 +501,15 @@ func _reset_week_effects() -> void:
 	events_this_week = 0
 	odds_boost = 1.0
 	benched_dogs.clear()
-	fight_night_cancelled = false
 	grudges.clear()
+	checked_this_week.clear()
+	trained_this_week.clear()
+	feast_served = false
+
+
+func _reset_day_effects() -> void:
+	petted_today.clear()
+	treated_today.clear()
 
 
 ## A stray is a middleweight with a rough start: uneven stats, no record.
@@ -508,6 +523,97 @@ func _random_stray() -> DogData:
 	return dog
 
 
+# --- Care in the yard ---
+# The rules and prices are in KennelCare; this keeps count of who has had what.
+
+
+func can_pet(dog: DogData) -> bool:
+	return dog in owned_dogs and not dog in petted_today
+
+
+func pet_dog(dog: DogData) -> bool:
+	if not can_pet(dog):
+		return false
+	KennelCare.pet(dog)
+	petted_today.append(dog)
+	_after_care(dog, &"pet")
+	return true
+
+
+func can_treat(dog: DogData) -> bool:
+	return dog in owned_dogs and not dog in treated_today and money >= KennelCare.TREAT_COST
+
+
+func give_treat(dog: DogData) -> bool:
+	if not can_treat(dog):
+		return false
+	money -= KennelCare.TREAT_COST
+	KennelCare.give_treat(dog)
+	treated_today.append(dog)
+	_after_care(dog, &"treat")
+	return true
+
+
+func can_checkup(dog: DogData) -> bool:
+	return (
+		dog in owned_dogs
+		and not dog in checked_this_week
+		and KennelCare.needs_checkup(dog)
+		and money >= KennelCare.checkup_cost(dog)
+	)
+
+
+func checkup_dog(dog: DogData) -> bool:
+	if not can_checkup(dog):
+		return false
+	money -= KennelCare.checkup_cost(dog)
+	KennelCare.checkup(dog)
+	checked_this_week.append(dog)
+	_after_care(dog, &"checkup")
+	return true
+
+
+func can_train(dog: DogData, stat: KennelCare.Stat) -> bool:
+	return (
+		dog in owned_dogs
+		and not dog in trained_this_week
+		and KennelCare.can_train(dog, stat)
+		and money >= KennelCare.training_cost(dog)
+	)
+
+
+## Returns how much the stat went up; 0 when the session did not happen.
+func train_dog(dog: DogData, stat: KennelCare.Stat) -> int:
+	if not can_train(dog, stat):
+		return 0
+	money -= KennelCare.training_cost(dog)
+	var gain: int = KennelCare.train(dog, stat)
+	trained_this_week.append(dog)
+	_after_care(dog, &"training")
+	return gain
+
+
+func can_feast() -> bool:
+	return not feast_served and not owned_dogs.is_empty() and money >= KennelCare.feast_cost(owned_dogs)
+
+
+func serve_feast() -> bool:
+	if not can_feast():
+		return false
+	money -= KennelCare.feast_cost(owned_dogs)
+	KennelCare.feast(owned_dogs)
+	feast_served = true
+	for dog: DogData in owned_dogs:
+		dog_cared.emit(dog, &"feast")
+	dogs_changed.emit()
+	return true
+
+
+func _after_care(dog: DogData, care: StringName) -> void:
+	dog_cared.emit(dog, care)
+	dogs_changed.emit()
+
+
 # --- Internals ---
 
 
@@ -516,16 +622,14 @@ func _pay_for_day() -> void:
 	money -= food
 	for dog: DogData in owned_dogs:
 		dog.health = mini(100, dog.health + DAILY_RECOVERY)
-	police_heat -= HEAT_COOLDOWN_PER_DAY
+	_reset_day_effects()
 	day_passed.emit(food)
 
 
 ## Grudge matches first, then one bout per weight class the player has dogs in,
-## then extras for crowded classes. A police shutdown means no card at all.
+## then extras for crowded classes.
 func _build_fight_card() -> void:
 	bouts.clear()
-	if fight_night_cancelled:
-		return
 	for grudge: ActiveEvent in grudges:
 		if not grudge.dog in owned_dogs or grudge.dog.breed == null:
 			continue

@@ -1,9 +1,13 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://scripts/fight_card.gd" id="1_card"]
-[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_wall.png" id="2_wall"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dog_card.tscn" id="3_card"]
-
+[ext_resource type="Script" path="res://scripts/fight_card.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/arena_wall.png" id="wall"]
+[ext_resource type="PackedScene" path="res://scenes/ui/top_bar.tscn" id="top_bar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tape_row.tscn" id="tape"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/matchup_stage.png" id="stage"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_glove.png" id="icon_glove"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_paw.png" id="icon_paw"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_coin.png" id="icon_coin"]
 [node name="FightCard" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -11,7 +15,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_card")
+script = ExtResource("script")
 
 [node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
@@ -21,7 +25,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_wall")
+texture = ExtResource("wall")
 
 [node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
@@ -31,7 +35,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.03, 0.027, 0.045, 0.45)
+color = Color(0.03, 0.027, 0.045, 0.5)
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -49,35 +53,9 @@ theme_override_constants/margin_bottom = 6
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="HeaderPanel" type="PanelContainer" parent="Margin/Layout"]
+[node name="TopBar" parent="Margin/Layout" instance=ExtResource("top_bar")]
 layout_mode = 2
-
-[node name="Header" type="HBoxContainer" parent="Margin/Layout/HeaderPanel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Title" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
-text = "FIGHT NIGHT"
-
-[node name="WeekLabel" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Week 1"
-
-[node name="MoneyLabel" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.56, 0.85, 0.54, 1)
-text = "$0"
-
-[node name="HeatLabel" type="Label" parent="Margin/Layout/HeaderPanel/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.55, 0.45, 1)
-text = "Heat 0%"
+title = "FIGHT NIGHT"
 
 [node name="Body" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
@@ -85,16 +63,28 @@ size_flags_vertical = 3
 theme_override_constants/separation = 4
 
 [node name="CardPanel" type="PanelContainer" parent="Margin/Layout/Body"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(148, 0)
 layout_mode = 2
 
 [node name="Card" type="VBoxContainer" parent="Margin/Layout/Body/CardPanel"]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 3
 
-[node name="CardTitle" type="Label" parent="Margin/Layout/Body/CardPanel/Card"]
+[node name="CardHeader" type="HBoxContainer" parent="Margin/Layout/Body/CardPanel/Card"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="Margin/Layout/Body/CardPanel/Card/CardHeader"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("icon_glove")
+stretch_mode = 3
+
+[node name="Title" type="Label" parent="Margin/Layout/Body/CardPanel/Card/CardHeader"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
 text = "TONIGHT'S CARD"
 
 [node name="BoutList" type="ItemList" parent="Margin/Layout/Body/CardPanel/Card"]
@@ -102,117 +92,349 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="NightLabel" type="Label" parent="Margin/Layout/Body/CardPanel/Card"]
+[node name="NightPanel" type="PanelContainer" parent="Margin/Layout/Body/CardPanel/Card"]
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="NightLabel" type="Label" parent="Margin/Layout/Body/CardPanel/Card/NightPanel"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Fought 0 of 0
-Tonight: +$0"
+theme_override_constants/line_spacing = -2
+text = "Fought 0 of 0\nTonight: +$0"
 
-[node name="CornerPanel" type="PanelContainer" parent="Margin/Layout/Body"]
+[node name="Main" type="VBoxContainer" parent="Margin/Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Stage" type="Control" parent="Margin/Layout/Body/Main"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(0, 124)
+layout_mode = 2
+
+[node name="Wall" type="ColorRect" parent="Margin/Layout/Body/Main/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.082, 0.075, 0.106, 1)
+
+[node name="Back" type="TextureRect" parent="Margin/Layout/Body/Main/Stage"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -237.0
+offset_top = -124.0
+offset_right = 237.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("stage")
+
+[node name="LeftSprite" type="AnimatedSprite2D" parent="Margin/Layout/Body/Main/Stage"]
+unique_name_in_owner = true
+position = Vector2(120, 36)
+scale = Vector2(2, 2)
+flip_h = true
+
+[node name="RightSprite" type="AnimatedSprite2D" parent="Margin/Layout/Body/Main/Stage"]
+unique_name_in_owner = true
+position = Vector2(356, 36)
+scale = Vector2(2, 2)
+
+[node name="Names" type="HBoxContainer" parent="Margin/Layout/Body/Main/Stage"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 5.0
+offset_top = 1.0
+offset_right = -5.0
+offset_bottom = 15.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="LeftName" type="Label" parent="Margin/Layout/Body/Main/Stage/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BlueLabel"
+size_flags_horizontal = 3
+clip_text = true
+text = "Your dog"
+
+[node name="PurseLabel" type="Label" parent="Margin/Layout/Body/Main/Stage/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+horizontal_alignment = 1
+text = "MIDDLEWEIGHT  PURSE $150"
+
+[node name="RightName" type="Label" parent="Margin/Layout/Body/Main/Stage/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"RedLabel"
+size_flags_horizontal = 3
+horizontal_alignment = 2
+clip_text = true
+text = "Rival"
+
+[node name="LeftSub" type="Label" parent="Margin/Layout/Body/Main/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 0
+offset_left = 5.0
+offset_top = 14.0
+offset_right = 205.0
+offset_bottom = 40.0
+theme_type_variation = &"DimLabel"
+theme_override_constants/line_spacing = -2
+text = "Breed  Lv 1"
+clip_text = true
+
+[node name="RightSub" type="Label" parent="Margin/Layout/Body/Main/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -205.0
+offset_top = 14.0
+offset_right = -5.0
+offset_bottom = 40.0
+grow_horizontal = 0
+theme_type_variation = &"DimLabel"
+theme_override_constants/line_spacing = -2
+text = "Breed  Lv 1"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="VsLabel" type="Label" parent="Margin/Layout/Body/Main/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -30.0
+offset_top = -2.0
+offset_right = 30.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_outline_color = Color(0.051, 0.047, 0.071, 1)
+theme_override_constants/outline_size = 6
+text = "VS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MessageLabel" type="Label" parent="Margin/Layout/Body/Main/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -44.0
+offset_right = -20.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"BadLabel"
+theme_override_colors/font_outline_color = Color(0.051, 0.047, 0.071, 1)
+theme_override_constants/outline_size = 4
+theme_override_constants/line_spacing = -2
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="TapePanel" type="PanelContainer" parent="Margin/Layout/Body/Main"]
+layout_mode = 2
+
+[node name="Tape" type="VBoxContainer" parent="Margin/Layout/Body/Main/TapePanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HpRow" parent="Margin/Layout/Body/Main/TapePanel/Tape" instance=ExtResource("tape")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "HP"
+max_value = 160
+
+[node name="DamageRow" parent="Margin/Layout/Body/Main/TapePanel/Tape" instance=ExtResource("tape")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "DMG"
+max_value = 100
+
+[node name="StaminaRow" parent="Margin/Layout/Body/Main/TapePanel/Tape" instance=ExtResource("tape")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "STA"
+max_value = 100
+
+[node name="SpeedRow" parent="Margin/Layout/Body/Main/TapePanel/Tape" instance=ExtResource("tape")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "SPD"
+max_value = 100
+
+[node name="Bottom" type="HBoxContainer" parent="Margin/Layout/Body/Main"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="CornerPanel" type="PanelContainer" parent="Margin/Layout/Body/Main/Bottom"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Corner" type="VBoxContainer" parent="Margin/Layout/Body/CornerPanel"]
+[node name="Corner" type="VBoxContainer" parent="Margin/Layout/Body/Main/Bottom/CornerPanel"]
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="CornerTitle" type="Label" parent="Margin/Layout/Body/CornerPanel/Corner"]
+[node name="CornerHeader" type="HBoxContainer" parent="Margin/Layout/Body/Main/Bottom/CornerPanel/Corner"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.784, 0.294, 1)
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="Margin/Layout/Body/Main/Bottom/CornerPanel/Corner/CornerHeader"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("icon_paw")
+stretch_mode = 3
+
+[node name="Title" type="Label" parent="Margin/Layout/Body/Main/Bottom/CornerPanel/Corner/CornerHeader"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
 text = "YOUR CORNER"
 
-[node name="DogList" type="ItemList" parent="Margin/Layout/Body/CornerPanel/Corner"]
+[node name="Note" type="Label" parent="Margin/Layout/Body/Main/Bottom/CornerPanel/Corner/CornerHeader"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+size_flags_horizontal = 3
+horizontal_alignment = 2
+clip_text = true
+text = "Pick a fighter"
+
+[node name="DogList" type="ItemList" parent="Margin/Layout/Body/Main/Bottom/CornerPanel/Corner"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 size_flags_vertical = 3
+max_text_lines = 2
+max_columns = 4
+same_column_width = true
+fixed_column_width = 56
+icon_mode = 0
+fixed_icon_size = Vector2i(24, 24)
 
-[node name="CompareLabel" type="Label" parent="Margin/Layout/Body/CornerPanel/Corner"]
-unique_name_in_owner = true
+[node name="BetPanel" type="PanelContainer" parent="Margin/Layout/Body/Main/Bottom"]
+custom_minimum_size = Vector2(212, 0)
 layout_mode = 2
-text = "You  vs  Them"
-clip_text = true
 
-[node name="BetRow" type="HBoxContainer" parent="Margin/Layout/Body/CornerPanel/Corner"]
+[node name="Bet" type="VBoxContainer" parent="Margin/Layout/Body/Main/Bottom/BetPanel"]
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="BetLabel" type="Label" parent="Margin/Layout/Body/CornerPanel/Corner/BetRow"]
+[node name="BetHeader" type="HBoxContainer" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet"]
 layout_mode = 2
-text = "Bet"
+theme_override_constants/separation = 5
 
-[node name="Bet0Button" type="Button" parent="Margin/Layout/Body/CornerPanel/Corner/BetRow"]
+[node name="Icon" type="TextureRect" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet/BetHeader"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("icon_coin")
+stretch_mode = 3
+
+[node name="Title" type="Label" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet/BetHeader"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+text = "PLACE YOUR BET"
+
+[node name="BetRow" type="HBoxContainer" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Bet0Button" type="Button" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet/BetRow"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 size_flags_horizontal = 3
 toggle_mode = true
 text = "$0"
 
-[node name="Bet50Button" type="Button" parent="Margin/Layout/Body/CornerPanel/Corner/BetRow"]
+[node name="Bet50Button" type="Button" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet/BetRow"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 size_flags_horizontal = 3
 toggle_mode = true
 text = "$50"
 
-[node name="Bet100Button" type="Button" parent="Margin/Layout/Body/CornerPanel/Corner/BetRow"]
+[node name="Bet100Button" type="Button" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet/BetRow"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 size_flags_horizontal = 3
 toggle_mode = true
 text = "$100"
 
-[node name="Bet250Button" type="Button" parent="Margin/Layout/Body/CornerPanel/Corner/BetRow"]
+[node name="Bet250Button" type="Button" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet/BetRow"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 size_flags_horizontal = 3
 toggle_mode = true
 text = "$250"
 
-[node name="OddsLabel" type="Label" parent="Margin/Layout/Body/CornerPanel/Corner"]
+[node name="OddsLabel" type="Label" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.83, 0.9, 1)
+clip_text = true
 text = "Bookie odds x2.00"
-clip_text = true
 
-[node name="ResultLabel" type="Label" parent="Margin/Layout/Body/CornerPanel/Corner"]
-unique_name_in_owner = true
-layout_mode = 2
-text = ""
-clip_text = true
-
-[node name="FightButton" type="Button" parent="Margin/Layout/Body/CornerPanel/Corner"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 28)
-layout_mode = 2
-text = "FIGHT!"
-
-[node name="Opponent" type="VBoxContainer" parent="Margin/Layout/Body"]
-layout_mode = 2
-theme_override_constants/separation = 2
-
-[node name="KennelPanel" type="PanelContainer" parent="Margin/Layout/Body/Opponent"]
-layout_mode = 2
-
-[node name="KennelLabel" type="Label" parent="Margin/Layout/Body/Opponent/KennelPanel"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/line_spacing = -2
-text = "Rival kennel
-Middleweight  Purse $150"
-clip_text = true
-
-[node name="OpponentCard" parent="Margin/Layout/Body/Opponent" instance=ExtResource("3_card")]
+[node name="ResultLabel" type="Label" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/line_spacing = -2
+clip_text = true
+text = ""
+
+[node name="FightButton" type="Button" parent="Margin/Layout/Body/Main/Bottom/BetPanel/Bet"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 26)
+text = "FIGHT!"
 
 [node name="Footer" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
-alignment = 2
+theme_override_constants/separation = 4
+
+[node name="HintPanel" type="PanelContainer" parent="Margin/Layout/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InsetPanel"
+
+[node name="HintLabel" type="Label" parent="Margin/Layout/Footer/HintPanel"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+clip_text = true
+text = "Each dog fights once a night. Winning bets pay the bookie odds."
 
 [node name="EndButton" type="Button" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 text = "End the night"

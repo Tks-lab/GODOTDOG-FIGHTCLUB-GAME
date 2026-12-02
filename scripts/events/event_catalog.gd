@@ -3,9 +3,6 @@ extends RefCounted
 ## Every random event in the game.
 
 const EVENT_PATHS: Array[String] = [
-	"res://data/events/police_patrol.tres",
-	"res://data/events/police_raid.tres",
-	"res://data/events/police_shutdown.tres",
 	"res://data/events/bookie_tip.tres",
 	"res://data/events/bookie_loan.tres",
 	"res://data/events/bookie_fix.tres",
@@ -18,8 +15,6 @@ const EVENT_PATHS: Array[String] = [
 	"res://data/events/off_his_food.tres",
 	"res://data/events/fan_envelope.tres",
 ]
-## Triggered directly when police heat gets too high.
-const SHUTDOWN_EVENT: StringName = &"police_shutdown"
 
 
 static func all() -> Array[EventData]:

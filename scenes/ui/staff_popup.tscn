@@ -1,0 +1,148 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/staff_popup.gd" id="1_popup"]
+
+[node name="StaffPopup" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+script = ExtResource("1_popup")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Stage" type="PanelContainer" parent="Center/Panel/Content/Header"]
+custom_minimum_size = Vector2(56, 92)
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="Anchor" type="Control" parent="Center/Panel/Content/Header/Stage"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Center/Panel/Content/Header/Stage/Anchor"]
+unique_name_in_owner = true
+position = Vector2(24, 32)
+scale = Vector2(2, 2)
+
+[node name="Words" type="VBoxContainer" parent="Center/Panel/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Titles" type="HBoxContainer" parent="Center/Panel/Content/Header/Words"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="RoleIcon" type="TextureRect" parent="Center/Panel/Content/Header/Words/Titles"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+stretch_mode = 3
+
+[node name="RoleLabel" type="Label" parent="Center/Panel/Content/Header/Words/Titles"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "VET"
+
+[node name="NameLabel" type="Label" parent="Center/Panel/Content/Header/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Name"
+clip_text = true
+
+[node name="SpeechLabel" type="Label" parent="Center/Panel/Content/Header/Words"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 28)
+layout_mode = 2
+text = "Greeting"
+autowrap_mode = 3
+
+[node name="OfferLabel" type="Label" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(388, 0)
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "What is on offer"
+autowrap_mode = 3
+
+[node name="DogList" type="ItemList" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+max_columns = 6
+same_column_width = true
+fixed_column_width = 60
+max_text_lines = 2
+icon_mode = 0
+fixed_icon_size = Vector2i(24, 24)
+
+[node name="Services" type="HBoxContainer" parent="Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Service1Button" type="Button" parent="Center/Panel/Content/Services"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Service"
+
+[node name="Service2Button" type="Button" parent="Center/Panel/Content/Services"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DarkButton"
+text = "Service"
+
+[node name="Service3Button" type="Button" parent="Center/Panel/Content/Services"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DarkButton"
+text = "Service"
+
+[node name="Service4Button" type="Button" parent="Center/Panel/Content/Services"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DarkButton"
+text = "Service"
+
+[node name="ResultLabel" type="Label" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(388, 14)
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CloseButton" type="Button" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"DarkButton"
+text = "Back to the yard"

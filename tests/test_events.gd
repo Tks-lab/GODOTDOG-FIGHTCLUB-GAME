@@ -18,10 +18,9 @@ func after_all() -> void:
 	GameState.events_enabled = true
 
 
-func _context(week: int = 3, heat: float = 0.0, money: int = 1000, dogs: int = 3) -> EventPicker.Context:
+func _context(week: int = 3, money: int = 1000, dogs: int = 3) -> EventPicker.Context:
 	var context: EventPicker.Context = EventPicker.Context.new()
 	context.week = week
-	context.heat = heat
 	context.money = money
 	context.dog_count = dogs
 	context.kennel_capacity = GameState.KENNEL_CAPACITY
@@ -74,7 +73,7 @@ func test_every_category_has_events() -> void:
 	var seen: Dictionary[EventData.Category, int] = {}
 	for event: EventData in EventCatalog.all():
 		seen[event.category] = seen.get(event.category, 0) + 1
-	assert_eq(seen.size(), 4)
+	assert_eq(seen.size(), 3)
 	for category: EventData.Category in seen:
 		assert_gte(seen[category], 3, EventData.CATEGORY_NAMES[category])
 
@@ -82,27 +81,12 @@ func test_every_category_has_events() -> void:
 # --- Picker ---
 
 
-func test_police_events_need_heat() -> void:
-	var cold: Array[StringName] = _ids(EventPicker.eligible(EventCatalog.all(), _context(3, 0.0)))
-	assert_false(&"police_patrol" in cold)
-	assert_false(&"police_raid" in cold)
-	var warm: Array[StringName] = _ids(EventPicker.eligible(EventCatalog.all(), _context(3, 30.0)))
-	assert_true(&"police_patrol" in warm)
-	assert_false(&"police_raid" in warm)
-	var hot: Array[StringName] = _ids(EventPicker.eligible(EventCatalog.all(), _context(3, 70.0)))
-	assert_true(&"police_raid" in hot)
-
-
-func test_shutdown_is_never_picked_at_random() -> void:
-	assert_false(&"police_shutdown" in _ids(EventPicker.eligible(EventCatalog.all(), _context(9, 100.0))))
-
-
 func test_eligibility_follows_the_kennel_and_the_cash_box() -> void:
 	var events: Array[EventData] = EventCatalog.all()
-	assert_false(&"bookie_loan" in _ids(EventPicker.eligible(events, _context(3, 0.0, 1000))), "no loan offer when flush")
-	assert_true(&"bookie_loan" in _ids(EventPicker.eligible(events, _context(3, 0.0, 100))), "loan offer when broke")
-	assert_false(&"rival_offer" in _ids(EventPicker.eligible(events, _context(3, 0.0, 1000, 1))), "nobody buys your only dog")
-	assert_false(&"stray_at_door" in _ids(EventPicker.eligible(events, _context(3, 0.0, 1000, GameState.KENNEL_CAPACITY))), "no stray when full")
+	assert_false(&"bookie_loan" in _ids(EventPicker.eligible(events, _context(3, 1000))), "no loan offer when flush")
+	assert_true(&"bookie_loan" in _ids(EventPicker.eligible(events, _context(3, 100))), "loan offer when broke")
+	assert_false(&"rival_offer" in _ids(EventPicker.eligible(events, _context(3, 1000, 1))), "nobody buys your only dog")
+	assert_false(&"stray_at_door" in _ids(EventPicker.eligible(events, _context(3, 1000, GameState.KENNEL_CAPACITY))), "no stray when full")
 	assert_false(&"rival_challenge" in _ids(EventPicker.eligible(events, _context(1))), "no challenges in week 1")
 
 
@@ -117,32 +101,20 @@ func test_recent_events_do_not_repeat() -> void:
 	assert_false(&"event_0" in memory)
 
 
-func test_heat_makes_police_events_more_likely() -> void:
-	var events: Array[EventData] = EventCatalog.all()
-	var counts: Array[int] = [0, 0]
-	var heats: Array[float] = [30.0, 80.0]
-	for h: int in 2:
-		for n: int in 600:
-			var picked: EventData = EventPicker.pick(events, _context(4, heats[h]), _rng)
-			if picked.category == EventData.Category.POLICE:
-				counts[h] += 1
-	assert_gt(counts[1], counts[0] * 2, "police show up far more at high heat")
-
-
 func test_pick_returns_null_when_nothing_fits() -> void:
 	var none: Array[EventData] = []
 	assert_null(EventPicker.pick(none, _context(), _rng))
 
 
 func test_gambles_can_go_either_way() -> void:
-	var choice: EventChoice = EventCatalog.by_id(&"police_raid").choices[0]
+	var choice: EventChoice = EventCatalog.by_id(&"off_his_food").choices[1]
 	assert_true(choice.is_gamble())
 	var good: int = 0
 	for n: int in 400:
 		if EventPicker.roll_outcome(choice, _rng) == choice.outcome:
 			good += 1
 	assert_almost_eq(good / 400.0, choice.success_chance, 0.08)
-	var sure: EventChoice = EventCatalog.by_id(&"police_raid").choices[1]
+	var sure: EventChoice = EventCatalog.by_id(&"off_his_food").choices[0]
 	assert_eq(EventPicker.roll_outcome(sure, _rng), sure.outcome, "a sure thing never fails")
 
 
@@ -167,20 +139,11 @@ func test_an_event_pauses_the_week_until_it_is_closed() -> void:
 
 
 func test_a_choice_you_cannot_afford_is_blocked() -> void:
-	GameState.police_heat = 60.0
-	var active: ActiveEvent = GameState.trigger_event(&"police_raid")
-	GameState.money = 100
-	assert_false(GameState.can_choose(active, 2), "cannot bribe the captain with $100")
-	assert_null(GameState.choose_event_option(2))
-	assert_true(GameState.can_choose(active, 0), "running is free")
-
-
-func test_paying_off_the_police_lowers_heat() -> void:
-	GameState.police_heat = 40.0
-	GameState.trigger_event(&"police_patrol")
-	GameState.choose_event_option(0)
-	assert_eq(GameState.police_heat, 15.0)
-	assert_eq(GameState.money, 880)
+	var active: ActiveEvent = GameState.trigger_event(&"off_his_food")
+	GameState.money = 10
+	assert_false(GameState.can_choose(active, 0), "cannot pay the vet with $10")
+	assert_null(GameState.choose_event_option(0))
+	assert_true(GameState.can_choose(active, 1), "waiting is free")
 
 
 func test_bookie_tip_raises_this_weeks_odds() -> void:
@@ -288,6 +251,20 @@ func test_training_raises_a_stat_and_costs_condition() -> void:
 	assert_eq(dog.health, health - 5)
 
 
+func test_the_butcher_pays_in_cash_or_bones() -> void:
+	for dog: DogData in GameState.owned_dogs:
+		dog.health = 60
+	GameState.trigger_event(&"butcher_sponsor")
+	GameState.choose_event_option(0)
+	GameState.close_event()
+	assert_eq(GameState.money, 1120)
+	GameState.trigger_event(&"butcher_sponsor")
+	GameState.choose_event_option(1)
+	for dog: DogData in GameState.owned_dogs:
+		assert_eq(dog.health, 68)
+	assert_eq(GameState.money, 1120)
+
+
 func test_steak_night_helps_every_dog() -> void:
 	for dog: DogData in GameState.owned_dogs:
 		dog.health = 60
@@ -296,26 +273,6 @@ func test_steak_night_helps_every_dog() -> void:
 	for dog: DogData in GameState.owned_dogs:
 		assert_eq(dog.health, 70)
 	assert_eq(GameState.money, 1000)
-
-
-func test_too_much_heat_shuts_the_arena() -> void:
-	GameState.events_enabled = true
-	GameState.police_heat = 95.0
-	GameState.paused = false
-	GameState.advance_time(DAY)
-	var active: ActiveEvent = GameState.pending_event
-	assert_not_null(active, "the police act as soon as a day passes")
-	assert_eq(active.event.id, &"police_shutdown")
-	GameState.choose_event_option(_choice_with(active, EventOutcome.Special.CANCEL_FIGHT_NIGHT))
-	GameState.close_event()
-	assert_true(GameState.fight_night_cancelled)
-	assert_lt(GameState.police_heat, 60.0)
-	GameState.events_enabled = false
-	GameState.advance_time(DAY * 6.0)
-	assert_true(GameState.clock.fight_card_pending)
-	assert_true(GameState.bouts.is_empty(), "no fights this week")
-	GameState.finish_fight_card()
-	assert_false(GameState.fight_night_cancelled, "the arena reopens next week")
 
 
 func test_events_turn_up_during_normal_weeks() -> void:

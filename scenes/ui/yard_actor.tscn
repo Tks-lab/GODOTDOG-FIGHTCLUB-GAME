@@ -1,0 +1,73 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/yard_actor.gd" id="1_actor"]
+[ext_resource type="Texture2D" path="res://assets/tiles/backgrounds/arena/actor_shadow.png" id="2_shadow"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/hud_heart.png" id="3_heart"]
+
+[node name="YardActor" type="Node2D"]
+script = ExtResource("1_actor")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+texture = ExtResource("2_shadow")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -52)
+scale = Vector2(2, 2)
+
+[node name="Emote" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+position = Vector2(0, -96)
+scale = Vector2(2, 2)
+texture = ExtResource("3_heart")
+
+[node name="Tag" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+offset_left = -50.0
+offset_top = -92.0
+offset_right = 50.0
+offset_bottom = -70.0
+mouse_filter = 2
+theme_override_constants/separation = -1
+alignment = 2
+
+[node name="Row" type="HBoxContainer" parent="Tag"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="RoleIcon" type="TextureRect" parent="Tag/Row"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+stretch_mode = 3
+
+[node name="NameLabel" type="Label" parent="Tag/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TagLabel"
+text = "Name"
+
+[node name="CondBar" type="ProgressBar" parent="Tag"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 4)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"GreenBar"
+value = 100.0
+show_percentage = false
+
+[node name="HitButton" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = -30.0
+offset_top = -60.0
+offset_right = 30.0
+offset_bottom = 2.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GhostButton"

@@ -70,6 +70,10 @@ Resume rule: read this file first, continue at the first unchecked item, tick it
 - [x] Fight night: card, betting with bookie odds, animated arena, hype, purses, XP and levels, injuries
 - [x] Market: buy and sell, weekly stock, kennel capacity
 - [x] Arena and backdrop art (tools/generate_arena_art.gd), music, sound, credits screen
-- [x] Random events: 14 events (police, bookie, rivals, kennel), heat consequences, grudge matches, tips, loans, strays
-- [ ] Save/load and autosave
-- [ ] Kennel upgrades, breeding, training choices, Annual Championship
+- [x] Interface redesign: own dark theme and icons (`tools/generate_ui_art.gd`), top bar with week tracker, dogs in stalls (`DogTile`), market listings with price tags, fight-night face-off with a tale of the tape, illustrated intro
+- [x] Random events: 11 events (bookie, rivals, kennel), grudge matches, tips, loans, strays. The police and heat system was removed on request.
+- [x] Round arena: the square ring is now a round pit (`arena_pit.png`, `arena_pit_front.png`), on the fight card too
+- [x] Live kennel yard: dogs wander, staff (vet, coach, cook) stand at their stations, click to pet, treat, check up, drill and feed (`KennelCare`, `StaffData`, `YardActor`, `StaffPopup`)
+- [x] Real-time fights: `FightSim` is a fixed-tick live sim (movement, wind-ups, dodges, blocks, knockdowns, 60-second bell); the arena runs it live with a walk-in through the gates, overhead health bars and corner shouts (Press / Steady / Cover up); `GameState.start_bout` / `finish_bout`; breeds rebalanced
+- [ ] Save/load and autosave (will need to keep the daily and weekly care lists in `GameState`)
+- [ ] Kennel upgrades, breeding, hiring and levelling staff, Annual Championship

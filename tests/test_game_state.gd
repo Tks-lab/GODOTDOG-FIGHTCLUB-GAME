@@ -101,7 +101,6 @@ func test_resolving_a_bout_applies_every_consequence() -> void:
 	var dog: DogData = GameState.owned_dogs[0]
 	GameState.enter_bout(bout, dog, 100)
 	var money: int = GameState.money
-	var heat: float = GameState.police_heat
 	var fights: int = dog.wins + dog.losses
 	var result: FightResult = GameState.resolve_bout(bout)
 	assert_not_null(result)
@@ -114,7 +113,6 @@ func test_resolving_a_bout_applies_every_consequence() -> void:
 		assert_eq(bout.bet_return, 0)
 		assert_eq(bout.net_money(), bout.purse_won - 100)
 	assert_gt(bout.xp_gained, 0)
-	assert_gt(GameState.police_heat, heat, "fights and bets raise police heat")
 	assert_eq(GameState.resolve_bout(bout), result, "a bout cannot be fought twice")
 	assert_eq(dog.wins + dog.losses, fights + 1)
 

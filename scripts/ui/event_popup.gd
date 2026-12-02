@@ -4,19 +4,16 @@ extends ColorRect
 ## It only reads and calls GameState; the rules live there.
 
 const CATEGORY_ICONS: Dictionary[EventData.Category, Texture2D] = {
-	EventData.Category.POLICE: preload("res://assets/ui/icons/event_police.png"),
 	EventData.Category.BOOKIE: preload("res://assets/ui/icons/event_bookie.png"),
 	EventData.Category.RIVAL: preload("res://assets/ui/icons/event_rival.png"),
 	EventData.Category.KENNEL: preload("res://assets/ui/icons/event_kennel.png"),
 }
 const CATEGORY_COLORS: Dictionary[EventData.Category, Color] = {
-	EventData.Category.POLICE: Color("6fa3e8"),
 	EventData.Category.BOOKIE: Color("fac84b"),
 	EventData.Category.RIVAL: Color("f08a8f"),
 	EventData.Category.KENNEL: Color("8fd98a"),
 }
 const CATEGORY_SOUNDS: Dictionary[EventData.Category, StringName] = {
-	EventData.Category.POLICE: &"error",
 	EventData.Category.BOOKIE: &"buy",
 	EventData.Category.RIVAL: &"growl",
 	EventData.Category.KENNEL: &"bark",

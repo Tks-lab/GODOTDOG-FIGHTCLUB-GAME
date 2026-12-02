@@ -6,8 +6,6 @@ const SPRITE_SCALE: int = 2
 const FLOOR_MARGIN: int = 8
 const HP_BAR_MAX: int = 160
 const IDLE_ANIMATIONS: Array[StringName] = [&"idle", &"idle", &"sit", &"bark", &"upright", &"lie"]
-const INJURED_COLOR: Color = Color("ff8c66")
-const FINE_COLOR: Color = Color("8fd98a")
 
 var _dog: DogData
 
@@ -62,10 +60,10 @@ func show_dog(dog: DogData) -> void:
 	_info_label.text = "Record %s   Rating %d   $%d" % [dog.record_text(), dog.overall_rating(), dog.value]
 	if dog.is_injured():
 		_status_label.text = ", ".join(dog.injuries)
-		_status_label.add_theme_color_override("font_color", INJURED_COLOR)
+		_status_label.theme_type_variation = &"BadLabel"
 	else:
 		_status_label.text = "Temper %d   Loyalty %d" % [dog.temper, dog.loyalty]
-		_status_label.remove_theme_color_override("font_color")
+		_status_label.theme_type_variation = &"DimLabel"
 
 
 ## Shows what a typical dog of this breed looks like, at base stats.

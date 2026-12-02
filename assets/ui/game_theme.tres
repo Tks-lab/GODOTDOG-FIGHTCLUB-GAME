@@ -1,12 +1,20 @@
-[gd_resource type="Theme" load_steps=16 format=3]
+[gd_resource type="Theme" load_steps=42 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/m5x7.ttf" id="1_font"]
-[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/colored/yellow.png" id="2_btn"]
-[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/colored/yellow_pressed.png" id="3_btn_pressed"]
-[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/colored/grey.png" id="4_btn_disabled"]
-[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/ancient/grey.png" id="5_panel"]
-[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/ancient/grey_pressed.png" id="6_inset"]
-[ext_resource type="Texture2D" path="res://assets/ui/kenney_pixel_ui/9_slice/colored/green.png" id="7_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/button.png" id="2_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/button_hover.png" id="3_btn_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/button_pressed.png" id="4_btn_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/button_disabled.png" id="5_btn_disabled"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/button_dark.png" id="6_dark"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/button_dark_hover.png" id="7_dark_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/panel.png" id="8_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/panel_header.png" id="9_header"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/inset.png" id="10_inset"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/tile.png" id="11_tile"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/tile_hover.png" id="12_tile_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/tile_selected.png" id="13_tile_on"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/tile_empty.png" id="14_tile_empty"]
+[ext_resource type="Texture2D" path="res://assets/ui/club/chip.png" id="15_chip"]
 
 [sub_resource type="StyleBoxTexture" id="button_normal"]
 texture = ExtResource("2_btn")
@@ -20,7 +28,7 @@ content_margin_right = 8.0
 content_margin_bottom = 5.0
 
 [sub_resource type="StyleBoxTexture" id="button_hover"]
-texture = ExtResource("2_btn")
+texture = ExtResource("3_btn_hover")
 texture_margin_left = 4.0
 texture_margin_top = 4.0
 texture_margin_right = 4.0
@@ -29,10 +37,9 @@ content_margin_left = 8.0
 content_margin_top = 2.0
 content_margin_right = 8.0
 content_margin_bottom = 5.0
-modulate_color = Color(1, 1, 0.85, 1)
 
 [sub_resource type="StyleBoxTexture" id="button_pressed"]
-texture = ExtResource("3_btn_pressed")
+texture = ExtResource("4_btn_pressed")
 texture_margin_left = 4.0
 texture_margin_top = 4.0
 texture_margin_right = 4.0
@@ -43,7 +50,29 @@ content_margin_right = 8.0
 content_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxTexture" id="button_disabled"]
-texture = ExtResource("4_btn_disabled")
+texture = ExtResource("5_btn_disabled")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 5.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="dark_normal"]
+texture = ExtResource("6_dark")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 5.0
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="dark_hover"]
+texture = ExtResource("7_dark_hover")
 texture_margin_left = 4.0
 texture_margin_top = 4.0
 texture_margin_right = 4.0
@@ -54,36 +83,153 @@ content_margin_right = 8.0
 content_margin_bottom = 5.0
 
 [sub_resource type="StyleBoxTexture" id="panel"]
-texture = ExtResource("5_panel")
+texture = ExtResource("8_panel")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 6.0
+content_margin_left = 7.0
+content_margin_top = 5.0
+content_margin_right = 7.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxTexture" id="header"]
+texture = ExtResource("9_header")
 texture_margin_left = 4.0
 texture_margin_top = 4.0
 texture_margin_right = 4.0
 texture_margin_bottom = 5.0
-content_margin_left = 6.0
-content_margin_top = 5.0
-content_margin_right = 6.0
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
 content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="inset"]
-texture = ExtResource("6_inset")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
+texture = ExtResource("10_inset")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
 content_margin_bottom = 4.0
 
-[sub_resource type="StyleBoxTexture" id="fill"]
-texture = ExtResource("7_fill")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 5.0
+[sub_resource type="StyleBoxTexture" id="tile"]
+texture = ExtResource("11_tile")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="tile_hover"]
+texture = ExtResource("12_tile_hover")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="tile_on"]
+texture = ExtResource("13_tile_on")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="tile_empty"]
+texture = ExtResource("14_tile_empty")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="chip"]
+texture = ExtResource("15_chip")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="bar_back"]
+bg_color = Color(0.082, 0.075, 0.106, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.051, 0.047, 0.071, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="fill_gold"]
+bg_color = Color(0.98, 0.784, 0.294, 1)
+border_width_bottom = 1
+border_color = Color(0.725, 0.541, 0.173, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="fill_green"]
+bg_color = Color(0.561, 0.851, 0.541, 1)
+border_width_bottom = 1
+border_color = Color(0.33, 0.56, 0.35, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="fill_orange"]
+bg_color = Color(0.937, 0.573, 0.243, 1)
+border_width_bottom = 1
+border_color = Color(0.66, 0.37, 0.15, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="fill_red"]
+bg_color = Color(0.851, 0.341, 0.388, 1)
+border_width_bottom = 1
+border_color = Color(0.604, 0.227, 0.278, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="fill_blue"]
+bg_color = Color(0.31, 0.525, 0.839, 1)
+border_width_bottom = 1
+border_color = Color(0.2, 0.36, 0.62, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="fight_pip_back"]
+bg_color = Color(0.3, 0.12, 0.16, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.051, 0.047, 0.071, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="pip_back"]
+bg_color = Color(0.227, 0.208, 0.278, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.051, 0.047, 0.071, 1)
+anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="row_selected"]
-bg_color = Color(0.98, 0.8, 0.3, 0.35)
+bg_color = Color(0.98, 0.784, 0.294, 0.22)
+border_width_left = 2
+border_color = Color(0.98, 0.784, 0.294, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="row_hover"]
+bg_color = Color(1, 1, 1, 0.06)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="column_title"]
+bg_color = Color(0.098, 0.09, 0.125, 1)
+border_width_bottom = 1
+border_color = Color(0.725, 0.541, 0.173, 1)
+content_margin_left = 4.0
+content_margin_top = 1.0
+content_margin_right = 4.0
+content_margin_bottom = 2.0
+anti_aliasing = false
 
 [sub_resource type="StyleBoxEmpty" id="focus"]
 
@@ -95,34 +241,118 @@ Button/colors/font_hover_color = Color(0.2, 0.14, 0.05, 1)
 Button/colors/font_pressed_color = Color(0.2, 0.14, 0.05, 1)
 Button/colors/font_hover_pressed_color = Color(0.2, 0.14, 0.05, 1)
 Button/colors/font_focus_color = Color(0.2, 0.14, 0.05, 1)
-Button/colors/font_disabled_color = Color(0.35, 0.35, 0.4, 1)
+Button/colors/font_disabled_color = Color(0.56, 0.54, 0.63, 1)
 Button/styles/normal = SubResource("button_normal")
 Button/styles/hover = SubResource("button_hover")
 Button/styles/pressed = SubResource("button_pressed")
 Button/styles/hover_pressed = SubResource("button_pressed")
 Button/styles/disabled = SubResource("button_disabled")
 Button/styles/focus = SubResource("focus")
-ItemList/colors/font_color = Color(0.95, 0.94, 0.9, 1)
-ItemList/colors/font_selected_color = Color(1, 1, 1, 1)
-ItemList/constants/v_separation = 2
+DarkButton/base_type = &"Button"
+DarkButton/colors/font_color = Color(0.91, 0.9, 0.86, 1)
+DarkButton/colors/font_hover_color = Color(1, 1, 1, 1)
+DarkButton/colors/font_focus_color = Color(0.91, 0.9, 0.86, 1)
+DarkButton/colors/font_pressed_color = Color(0.2, 0.14, 0.05, 1)
+DarkButton/colors/font_hover_pressed_color = Color(0.2, 0.14, 0.05, 1)
+DarkButton/colors/font_disabled_color = Color(0.56, 0.54, 0.63, 1)
+DarkButton/styles/normal = SubResource("dark_normal")
+DarkButton/styles/hover = SubResource("dark_hover")
+DarkButton/styles/pressed = SubResource("button_pressed")
+DarkButton/styles/hover_pressed = SubResource("button_pressed")
+DarkButton/styles/disabled = SubResource("button_disabled")
+DarkButton/styles/focus = SubResource("focus")
+TileButton/base_type = &"Button"
+TileButton/styles/normal = SubResource("tile")
+TileButton/styles/hover = SubResource("tile_hover")
+TileButton/styles/pressed = SubResource("tile_on")
+TileButton/styles/hover_pressed = SubResource("tile_on")
+TileButton/styles/disabled = SubResource("tile_empty")
+TileButton/styles/focus = SubResource("focus")
+GhostButton/base_type = &"Button"
+GhostButton/styles/normal = SubResource("focus")
+GhostButton/styles/hover = SubResource("focus")
+GhostButton/styles/pressed = SubResource("focus")
+GhostButton/styles/hover_pressed = SubResource("focus")
+GhostButton/styles/disabled = SubResource("focus")
+GhostButton/styles/focus = SubResource("focus")
+ItemList/colors/font_color = Color(0.91, 0.9, 0.86, 1)
+ItemList/colors/font_hovered_color = Color(1, 1, 1, 1)
+ItemList/colors/font_selected_color = Color(1, 0.91, 0.65, 1)
+ItemList/constants/v_separation = 3
+ItemList/constants/h_separation = 4
 ItemList/styles/panel = SubResource("inset")
 ItemList/styles/focus = SubResource("focus")
+ItemList/styles/hovered = SubResource("row_hover")
 ItemList/styles/selected = SubResource("row_selected")
 ItemList/styles/selected_focus = SubResource("row_selected")
+ItemList/styles/hovered_selected = SubResource("row_selected")
+ItemList/styles/hovered_selected_focus = SubResource("row_selected")
 ItemList/styles/cursor = SubResource("focus")
 ItemList/styles/cursor_unfocused = SubResource("focus")
 Label/colors/font_color = Color(0.95, 0.94, 0.9, 1)
+GoldLabel/base_type = &"Label"
+GoldLabel/colors/font_color = Color(0.98, 0.784, 0.294, 1)
+DimLabel/base_type = &"Label"
+DimLabel/colors/font_color = Color(0.66, 0.64, 0.73, 1)
+GoodLabel/base_type = &"Label"
+GoodLabel/colors/font_color = Color(0.561, 0.851, 0.541, 1)
+BadLabel/base_type = &"Label"
+BadLabel/colors/font_color = Color(1, 0.55, 0.4, 1)
+BlueLabel/base_type = &"Label"
+BlueLabel/colors/font_color = Color(0.435, 0.64, 0.91, 1)
+RedLabel/base_type = &"Label"
+RedLabel/colors/font_color = Color(0.94, 0.54, 0.56, 1)
+ChipLabel/base_type = &"Label"
+ChipLabel/colors/font_color = Color(0.082, 0.075, 0.106, 1)
+TitleLabel/base_type = &"Label"
+TitleLabel/colors/font_color = Color(0.98, 0.784, 0.294, 1)
+TitleLabel/font_sizes/font_size = 32
+TagLabel/base_type = &"Label"
+TagLabel/colors/font_color = Color(0.95, 0.94, 0.9, 1)
+TagLabel/colors/font_outline_color = Color(0.051, 0.047, 0.071, 1)
+TagLabel/constants/outline_size = 4
+GoldTagLabel/base_type = &"Label"
+GoldTagLabel/colors/font_color = Color(0.98, 0.784, 0.294, 1)
+GoldTagLabel/colors/font_outline_color = Color(0.051, 0.047, 0.071, 1)
+GoldTagLabel/constants/outline_size = 4
 Panel/styles/panel = SubResource("panel")
 PanelContainer/styles/panel = SubResource("panel")
-ProgressBar/styles/background = SubResource("inset")
-ProgressBar/styles/fill = SubResource("fill")
-Tree/colors/font_color = Color(0.95, 0.94, 0.9, 1)
-Tree/colors/title_button_color = Color(0.98, 0.8, 0.3, 1)
-Tree/constants/v_separation = 2
+HeaderPanel/base_type = &"PanelContainer"
+HeaderPanel/styles/panel = SubResource("header")
+InsetPanel/base_type = &"PanelContainer"
+InsetPanel/styles/panel = SubResource("inset")
+Chip/base_type = &"PanelContainer"
+Chip/styles/panel = SubResource("chip")
+ProgressBar/styles/background = SubResource("bar_back")
+ProgressBar/styles/fill = SubResource("fill_gold")
+GreenBar/base_type = &"ProgressBar"
+GreenBar/styles/fill = SubResource("fill_green")
+OrangeBar/base_type = &"ProgressBar"
+OrangeBar/styles/fill = SubResource("fill_orange")
+RedBar/base_type = &"ProgressBar"
+RedBar/styles/fill = SubResource("fill_red")
+BlueBar/base_type = &"ProgressBar"
+BlueBar/styles/fill = SubResource("fill_blue")
+DayPip/base_type = &"ProgressBar"
+DayPip/styles/background = SubResource("pip_back")
+FightPip/base_type = &"ProgressBar"
+FightPip/styles/background = SubResource("fight_pip_back")
+FightPip/styles/fill = SubResource("fill_red")
+TooltipPanel/styles/panel = SubResource("inset")
+TooltipLabel/colors/font_color = Color(0.95, 0.94, 0.9, 1)
+Tree/colors/font_color = Color(0.91, 0.9, 0.86, 1)
+Tree/colors/font_hovered_color = Color(1, 1, 1, 1)
+Tree/colors/font_selected_color = Color(1, 0.91, 0.65, 1)
+Tree/colors/title_button_color = Color(0.98, 0.784, 0.294, 1)
+Tree/colors/guide_color = Color(0.227, 0.208, 0.278, 1)
+Tree/constants/v_separation = 3
 Tree/styles/panel = SubResource("inset")
 Tree/styles/focus = SubResource("focus")
+Tree/styles/hovered = SubResource("row_hover")
 Tree/styles/selected = SubResource("row_selected")
 Tree/styles/selected_focus = SubResource("row_selected")
-Tree/styles/title_button_normal = SubResource("inset")
-Tree/styles/title_button_hover = SubResource("inset")
-Tree/styles/title_button_pressed = SubResource("inset")
+Tree/styles/hovered_selected = SubResource("row_selected")
+Tree/styles/hovered_selected_focus = SubResource("row_selected")
+Tree/styles/title_button_normal = SubResource("column_title")
+Tree/styles/title_button_hover = SubResource("column_title")
+Tree/styles/title_button_pressed = SubResource("column_title")

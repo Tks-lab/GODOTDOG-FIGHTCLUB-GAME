@@ -29,7 +29,7 @@ outcome = SubResource("outcome_2")
 [resource]
 script = ExtResource("1_event")
 id = &"gate_left_open"
-category = 2
+category = 1
 title = "The gate was open"
 body = "Somebody left the kennel gate open overnight. {dog} got into a scrap with a stray and came back limping."
 choices = Array[ExtResource("2_choice")]([SubResource("choice_1"), SubResource("choice_2")])
